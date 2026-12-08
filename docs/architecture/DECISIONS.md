@@ -1,22 +1,22 @@
 # Architecture decision records
 
-## ADR-001: Client-side test loop with Firebase identity and history
+## ADR-001: Netlify client app with Supabase Auth and Postgres
 
-**Status:** Proposed for MVP
+**Status:** Accepted for MVP
 **Date:** 2026-12-08
 
 ### Context
-The repository is an empty starter, and the product needs a fast interactive typing loop, optional Google sign-in, and private progress history. The product should remain usable for guests.
+The repository is an empty starter. The product needs a responsive typing loop, optional Google sign-in, private progress history, and guest mode. The owner selected Netlify for deployment and Supabase for authentication and database. Reference screenshots also show public leaderboard and test insights.
 
 ### Decision
-Recommend a TypeScript client app, Firebase Authentication with Google provider, and Cloud Firestore under `users/{uid}/results`. Keep scoring pure and client-side for MVP. Enforce per-user access in Firestore rules. Store theme preference locally.
+Use a TypeScript client app (recommended React + Vite) deployed to Netlify, Supabase Auth with Google provider, and a Postgres `public.test_results` table protected by RLS. If email-based sign-in is enabled, Supabase Auth handles its authentication emails; no separate transactional email service is in scope. Keep scoring pure and client-side for personal history. Store theme preference locally. Include pacing and missed-key insights; defer the global leaderboard.
 
 ### Consequences
-- Minimal backend operations and a quick path to MVP.
-- Guest practice and scoring work without an account.
-- Cloud history requires Firebase project configuration and rule deployment.
-- Client-generated results are suitable for personal progress, not trusted competition rankings.
-- If scale or analytics require aggregate queries, revisit the storage/query strategy.
+- Netlify hosts the app; Supabase owns identity and history.
+- Guest practice and scoring work without an account or database connection.
+- Cloud history requires Supabase project setup, RLS policies, and Google OAuth redirect configuration.
+- Client-generated scores support personal tracking but are not trusted competitive rankings.
+- The dark navy/purple visual direction and result insights follow the provided inspiration without requiring an exact clone.
 
 ### Revisit when
-The app adds leaderboards, user-generated passages, server-verified scores, social features, or retention/deletion requirements.
+The app adds a public leaderboard, user-generated passages, server-verified scores, social features, email notifications beyond authentication, or retention/deletion requirements.

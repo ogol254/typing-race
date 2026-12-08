@@ -1,10 +1,10 @@
 # Agent instructions
 
 ## Project goal
-Build a small, accessible typing-practice web app where people can take timed tests, review WPM and accuracy, and track their results over time. Google sign-in enables cloud history; the core test should remain usable without signing in.
+Build a small, accessible typing-practice web app where people can take timed tests, review WPM and accuracy, and track their results over time. Supabase Auth Google sign-in enables cloud history; the core test should remain usable without signing in. Deploy the frontend to Netlify.
 
 ## Product constraints
-- Keep the first release focused: a single-player typing test, saved results, progress view, and light/dark themes.
+- Keep the first release focused: a solo test, saved results, personal progress, basic result insights, and light/dark themes. Defer public leaderboards.
 - Treat the PRD and architecture documents in `docs/` as the source of truth. If implementation reveals a conflict, call it out and update the documents with the code.
 - No leaderboards, multiplayer racing, social features, subscriptions, or AI-generated prompts in the MVP unless the product owner asks.
 - Make the active typing experience fast, keyboard-first, responsive, and usable on mobile.
@@ -13,7 +13,7 @@ Build a small, accessible typing-practice web app where people can take timed te
 - Use TypeScript with strict checks and small, cohesive modules.
 - Keep timing and scoring calculations in pure functions, separate from UI and persistence.
 - Use semantic HTML, visible focus states, accessible labels, and respect `prefers-reduced-motion`.
-- Never put service-account credentials or private keys in client code. Keep browser-exposed Firebase config separate from secret server credentials; enforce Firestore ownership with security rules.
+- Never put Supabase service-role/secret keys in client code. Browser code may use the Supabase project URL and publishable key; enforce row ownership with Postgres RLS.
 - Validate data at persistence boundaries. A saved result belongs to its authenticated user and cannot be reassigned by client input.
 - Prefer explicit loading, empty, error, and offline states over silent failures.
 - Keep dependencies modest and explain why a new runtime dependency is needed.
@@ -28,7 +28,8 @@ Build a small, accessible typing-practice web app where people can take timed te
 ## Key references
 - `docs/product/PRD.md` — goals, scope, user stories, and acceptance criteria.
 - `docs/product/REQUIREMENTS.md` — functional and non-functional requirements.
+- `docs/product/USE_CASES.md` — actors, primary flows, and alternate paths.
 - `docs/design/UX.md` — screen behavior, visual direction, accessibility.
-- `docs/architecture/ARCHITECTURE.md` — system design and technology choices.
+- `docs/architecture/ARCHITECTURE.md` — system design and technology choices (Netlify + Supabase).
 - `docs/architecture/DATA_MODEL.md` — result schema and privacy rules.
 - `docs/architecture/IMPLEMENTATION_PLAN.md` — staged delivery plan.

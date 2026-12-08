@@ -1,39 +1,55 @@
 # UX and visual design direction
 
-## Reference status
-No screenshot was included in the checkout or request payload. This document defines a practical baseline for a simple typing practice tool; replace it with screenshot-specific measurements if a reference is supplied.
+## Reference screenshots
+The provided TypeRacer screenshots establish the visual and interaction reference:
+
+- A dark navy page with a compact fixed-feeling top bar, lavender/purple primary actions, rounded blue-gray panels, and high-contrast monospace typing text.
+- A centered test card with difficulty control, a large passage area, and compact TIME, WPM, and ACCURACY readouts aligned above it.
+- Correct text is bright teal/green; upcoming text is muted blue-gray; the active caret is visually clear. Errors must receive a distinct treatment.
+- A result includes a clear **Try Again** action and a secondary sign-in action for submitting/saving a run.
+- Below the test, a pacing chart shows WPM over time, followed by a Most Missed Keys summary. A Global Leaderboard table follows with difficulty/device filters.
+- The idle reference shows the same readable passage with timer at zero and clear start affordance/caret.
+- The top bar includes branding, Google sign-in, theme/settings/help affordances, and a support action.
+
+These are design cues, not a pixel-perfect reproduction requirement. The initial MVP prioritizes a calm, focused test and personal history. The global leaderboard is a later phase (see PRD); do not add a public leaderboard or user support/payment workflow to MVP merely because those appear in the reference.
 
 ## Information architecture
-- **Home / Test:** brand and account actions, theme control, duration selector, passage, typing field, live timer and metrics.
-- **Result:** concise completion state, net WPM as the main score, supporting accuracy/time and character counts, retry action, save/sign-in state.
-- **Progress:** summary cards, recent-session chart/list, empty state, and start-test action.
+- **Test:** brand/navigation, account and theme controls, difficulty and duration choices, passage, typing input, live time/WPM/accuracy.
+- **Result:** net WPM as the main score, accuracy/time and character counts, pacing chart, missed-key summary, retry action, and guest/saved state.
+- **Progress:** personal summary cards, trend of recent net WPM, accessible session list, empty state, and start-test action.
+- **Future community:** a global leaderboard may be added after privacy, ranking, moderation, and abuse protections are designed.
 
-Keep navigation to Test and Progress. On small screens, avoid a dense dashboard header; prioritize the passage and input.
+Keep navigation to Test and Progress for MVP. On small screens, simplify the header and prioritize passage/input.
 
 ## Screen behavior
 ### Ready state
-Show duration choices and a clear start instruction. The timer is idle until first input. The active test area should receive focus when the user starts.
+Show difficulty and duration choices with defaults (Medium and 30 seconds), a clear start instruction, and an idle timer. Starting the test places focus in the typing input. The timer begins at the first accepted character, not when the page loads or the user selects an option.
 
 ### Active state
-Use a comfortable monospace face for passage and input. Keep the passage centered in a readable column. Distinguish correct, incorrect, and pending characters with both color and non-color treatment (for example underline/background plus accessible text semantics). Auto-scroll the active line without moving the layout abruptly. Show remaining time prominently; secondary live WPM and accuracy should not compete with the passage.
+Use a comfortable monospace face for passage and input. Keep the passage centered in a readable column. Show time remaining, live WPM, and accuracy in a compact stats row inspired by the reference. Distinguish correct, incorrect, and pending characters with both color and non-color treatments. Keep the current character/caret obvious. Auto-scroll the active line without abrupt layout movement. Avoid network calls on each keypress.
 
 ### Result state
-Make net WPM the visual anchor. Put accuracy and test duration nearby. Display gross WPM and character counts in supporting detail. Present **Try again** as the primary action. Saving status and guest sign-in prompt are secondary, clearly worded, and never obscure the result.
+Make net WPM the visual anchor. Put accuracy and elapsed time nearby. Show gross WPM and correct/incorrect character counts as supporting detail. Include a compact pacing-over-time chart and a most-missed-keys list when enough input exists. Every visual insight needs an accessible text equivalent. Present **Try again** as the primary action using the same difficulty/duration and a fresh passage. Saving status and guest sign-in prompt are secondary and never obscure the result.
 
 ### Progress state
-Summary values at top, a compact line chart for net WPM over time, then a readable session list. The chart must have a text/list equivalent and should not be the only way to understand progress. Include an honest empty state for first-time sign-in.
+Show total tests, personal best and average net WPM, latest accuracy, a chronological trend, and a readable list of sessions. The chart must have a text/list equivalent. Include loading, recoverable error, and honest empty states for new accounts.
 
-## Visual language
-- Quiet, focused, low-distraction interface; generous whitespace around the passage.
-- Neutral page surface and one strong accent for primary actions and focus.
-- Light and dark palettes must preserve text and character-state contrast. Use semantic design tokens rather than hard-coded per-component colors.
-- Prefer restrained transitions; respect `prefers-reduced-motion`.
-- Use consistent spacing, border radius, and typography tokens; do not introduce decorative racing motifs that make typing harder to read.
+## Visual tokens and layout
+- **Surfaces:** deep navy page background; slightly lighter blue-gray header and card surfaces; darker inset typing panel. Light mode uses equivalent semantic surface layers.
+- **Text:** bright neutral primary text, subdued blue-gray secondary text, high-contrast timer and score numerals.
+- **Accent:** lavender/purple for primary action and active metric; teal/green for correct input; amber or coral for incorrect input and warnings.
+- **Shape:** modest rounded corners and thin low-contrast borders; keep panels visually grouped without heavy shadows.
+- **Type:** clean sans-serif UI labels and a highly legible monospace passage/input face. Use tabular numerals for time and score where supported.
+- **Density:** compact top controls and stats, generous passage line-height and padding. Do not let analytics crowd the active test.
+- **Motion:** restrained transitions; respect `prefers-reduced-motion`.
+
+Use semantic CSS/design tokens rather than one-off component colors. Verify all state colors and text against WCAG 2.2 AA contrast intent in both themes.
 
 ## Responsive and accessibility notes
-- Use a single-column layout on phone; keep duration and theme controls reachable.
+- Use a single-column layout on phones; place test metrics above the passage and allow controls to wrap without overlap.
 - Ensure touch targets are at least 44×44 CSS px where feasible.
 - Do not steal focus during a run. Provide a labeled input and a clear restart path.
 - Disable autocorrect, spellcheck, and capitalization suggestions on the typing input where supported; retain a usable accessible name and instructions.
-- Announce timer milestones and completion judiciously, rather than announcing every second or every character.
-- Color is not the sole signal for character correctness. Maintain visible keyboard focus and sufficient contrast in both themes.
+- Announce selected duration/difficulty and completion, not every second or every character. Provide a time warning at a few useful milestones.
+- Color is not the sole signal for correctness. Preserve visible keyboard focus and caret in both themes.
+- Charts must have text summaries or a table equivalent; never rely on color alone to distinguish series.

@@ -1,48 +1,51 @@
 # Data model and privacy
 
-## Firestore collection
-`users/{uid}/results/{resultId}` — one immutable completed test per document.
+## Supabase Postgres table
+`public.test_results` stores one completed test per row. Enable RLS on this exposed table and grant only the operations the application needs. Keep private implementation tables out of exposed schemas unless required.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `schemaVersion` | integer | Starts at `1`; allows future migration |
-| `createdAt` | server timestamp | Authoritative save time |
-| `durationSeconds` | integer | Selected duration (15, 30, or 60) |
-| `elapsedMs` | integer | Actual active time, bounded by selected duration |
-| `grossWpm` | number | Unrounded gross WPM |
-| `netWpm` | number | Unrounded net WPM |
-| `accuracy` | number | Percentage from 0 to 100 |
-| `correctChars` | integer | Correct committed characters |
-| `incorrectChars` | integer | Incorrect committed characters |
-| `passageId` | string | Identifier of bundled passage |
+| `id` | UUID | Primary key generated once per result for idempotent save retry |
+| `user_id` | UUID | Owner, references `auth.users(id)`; default to `auth.uid()` |
+| `created_at` | timestamptz | Server-generated save time |
+| `schema_version` | integer | Starts at `1`; allows future migration |
+| `difficulty` | text/enum | `easy`, `medium`, or `hard` |
+| `duration_seconds` | integer | Selected duration (15, 30, or 60) |
+| `elapsed_ms` | integer | Actual active time, bounded by selected duration |
+| `gross_wpm` | numeric | Unrounded gross WPM |
+| `net_wpm` | numeric | Unrounded net WPM |
+| `accuracy` | numeric | Percentage from 0 to 100 |
+| `correct_chars` | integer | Correct committed characters |
+| `incorrect_chars` | integer | Incorrect committed characters |
+| `passage_id` | text | Identifier of bundled passage |
+| `pace_samples` | JSONB (optional) | Small bounded sequence of elapsed-time/WPM samples for pacing insight |
+| `missed_keys` | JSONB (optional) | Aggregated key counts only; never raw input text |
 
-Do not store raw typed input by default. The passage itself is bundled and can be referenced by ID. Avoid storing email or display name on each result; Firebase Auth owns profile identity. Firestore document IDs should be generated client-side once per result save attempt or otherwise chosen to make retry idempotent.
+Constrain values in Postgres (allowed duration/difficulty, nonnegative counts and scores, accuracy range, bounded sample count). Add an index for `(user_id, created_at desc)` to support personal history. Keep sample payloads small; a short interval or fixed number of buckets is sufficient for the chart.
 
-## Validation
-Validate on both client and Firestore rules where possible:
-- `durationSeconds` is an allowed duration.
-- `elapsedMs` is positive and no greater than selected duration plus a small timer scheduling tolerance.
-- scores and counts are finite and non-negative; accuracy is in `[0, 100]`.
-- `schemaVersion` is supported and `passageId` is from the known catalog.
-- Owner UID is determined by the path and authenticated caller, never a writable field.
+## Validation and authority
+Validate in the client for a clear user experience and enforce essential integrity constraints in Postgres. The owner is derived from the authenticated session, not trusted from writable metadata. Score values are appropriate for personal progress, not fraud-proof competition results. The client can tamper with score submissions; a future leaderboard requires server-side validation and abuse controls.
 
-Client-side scoring remains authoritative for presentation but should not be treated as fraud-proof analytics. If competitive ranking is ever added, scoring must move to a trusted server and raw inputs or verifiable events must be reconsidered explicitly.
+## RLS intent
+```sql
+alter table public.test_results enable row level security;
 
-## Security rules intent
-```text
-match /users/{uid}/results/{resultId} {
-  allow read: if request.auth != null && request.auth.uid == uid;
-  allow create: if request.auth != null
-                && request.auth.uid == uid
-                && validResult(request.resource.data);
-  allow update, delete: if false;
-}
+create policy "read own results" on public.test_results
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+create policy "insert own results" on public.test_results
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id);
 ```
 
-This is intent pseudocode, not deployable rules. Implement and validate exact Firestore Rules syntax before deployment. Also deny all unhandled paths by default. Do not use broad `allow read, write: if request.auth != null` rules.
+This is a policy sketch, not a complete migration. Add required grants, constraints, and indexes; verify policies with two different authenticated users. Do not create a broad authenticated policy without an ownership predicate. Use `TO authenticated`, not `auth.role()` checks. No client update/delete policy is needed for immutable MVP results unless those capabilities are added explicitly. Deny any unhandled operations by default.
 
 ## Progress queries
-Query `users/{uid}/results` ordered by `createdAt` descending with a bounded first page for the recent trend. MVP summaries may calculate from the loaded history; if full-history aggregation becomes costly, add pagination or a carefully maintained summary document with explicit consistency rules. Do not scan other users' collections.
+Read a bounded page of the current user's rows ordered by `created_at` descending. RLS is the authorization boundary; client-side filters are only query optimization. Calculate MVP summaries from loaded history and paginate if needed. Never query other users' rows for personal progress.
+
+## Email and identity
+Supabase Auth owns identity and its user records. The app does not copy email into test result rows. If email login/verification is enabled, Supabase Auth sends the authentication emails; no separate email service is in the MVP architecture. Google sign-in remains the primary requested method.
 
 ## Retention and deletion
-MVP exposes no account deletion UI. Before launch, decide whether users need result deletion/account deletion and document the retention behavior. Do not promise deletion until Auth and Firestore deletion paths are implemented.
+MVP exposes no account deletion UI. Before launch, decide whether users need result deletion/account deletion and document retention behavior. Do not promise deletion until Auth and Postgres deletion paths are implemented.

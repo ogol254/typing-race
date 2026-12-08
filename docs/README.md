@@ -2,6 +2,7 @@
 
 - [Product requirements (PRD)](product/PRD.md)
 - [Functional and quality requirements](product/REQUIREMENTS.md)
+- [Use cases and flows](product/USE_CASES.md)
 - [UX and visual direction](design/UX.md)
 - [System architecture](architecture/ARCHITECTURE.md)
 - [Data model and privacy](architecture/DATA_MODEL.md)
