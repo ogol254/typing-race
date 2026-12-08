@@ -19,11 +19,13 @@ Build a small, accessible typing-practice web app where people can take timed te
 - Keep dependencies modest and explain why a new runtime dependency is needed.
 
 ## Working workflow
-1. Read the relevant product and architecture docs before implementation.
-2. State assumptions when requirements are underspecified; do not expand MVP scope silently.
-3. For features, define acceptance criteria and update relevant docs where behavior or data contracts change.
-4. Add focused tests for scoring, timer state transitions, and data validation when implementation begins. Do not claim tests passed unless they were run.
-5. Run the repository's documented checks before proposing completion and report any checks not run.
+1. For every task that changes project files, fetch the latest `main` and create a task branch from it before editing. Never do implementation, documentation edits, or commits directly on `main`.
+2. Keep the task's commits on that branch. Push the branch and open a pull request targeting `main` when the work is ready; include a concise summary, acceptance criteria addressed, and checks actually run. Do not merge the pull request unless the user explicitly asks.
+3. Read the relevant product and architecture docs before implementation.
+4. State assumptions when requirements are underspecified; do not expand MVP scope silently.
+5. For features, define acceptance criteria and update relevant docs where behavior or data contracts change.
+6. Add focused tests for scoring, timer state transitions, and data validation when implementation begins. Do not claim tests passed unless they were run.
+7. Run the repository's documented checks before proposing completion and report any checks not run.
 
 ## Key references
 - `docs/product/PRD.md` — goals, scope, user stories, and acceptance criteria.
