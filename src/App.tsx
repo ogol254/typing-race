@@ -18,6 +18,7 @@ export function App() {
   const accountId = account?.id ?? null
   const [results, setResults] = useState<SavedResult[]>([])
   const [resultsLoading, setResultsLoading] = useState(false)
+  const [historyError, setHistoryError] = useState<string | null>(null)
   const [accountError, setAccountError] = useState('')
   const [saveState, setSaveState] = useState<{ id: string; message: string } | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -34,6 +35,7 @@ export function App() {
         activeGeneration.current += 1
         setResults([])
         setResultsLoading(nextId !== null)
+        setHistoryError(null)
         setSaveState(null)
       }
       setSession({ account: next, generation: activeGeneration.current })
@@ -58,22 +60,33 @@ export function App() {
     }
   }, [])
 
-  useEffect(() => {
+  const refreshHistory = useCallback(async () => {
     if (!accountId) return
-    let active = true
-    void loadResults(accountId).then(({ data, error }) => {
-      if (!active || activeGeneration.current !== generation) return
+    const requestGeneration = generation
+    setResultsLoading(true)
+    setHistoryError(null)
+    try {
+      const { data, error } = await loadResults(accountId)
+      if (activeGeneration.current !== requestGeneration) return
       if (data) {
         setResults(previous => {
-          const savedIds = new Set(previous.map(row => row.id))
-          return [...previous, ...data.filter(row => !savedIds.has(row.id))].slice(0, 100)
+          const byId = new Map(previous.map(result => [result.id, result]))
+          data.forEach(result => byId.set(result.id, result))
+          return [...byId.values()].slice(0, 100)
         })
       }
-      if (error) setAccountError(error)
-      setResultsLoading(false)
-    })
-    return () => { active = false }
+      if (error) setHistoryError(error)
+    } catch {
+      if (activeGeneration.current !== requestGeneration) return
+      setHistoryError('Could not load your saved results. Check your connection and retry.')
+    }
+    if (activeGeneration.current === requestGeneration) setResultsLoading(false)
   }, [accountId, generation])
+
+  useEffect(() => {
+    if (!accountId) return
+    void refreshHistory()
+  }, [accountId, refreshHistory])
 
   useLayoutEffect(() => {
     if (focusOnNavigate.current) {
@@ -119,7 +132,7 @@ export function App() {
         <h1 id="view-title" ref={heading} tabIndex={-1}>{view === 'test' ? 'Test' : 'Progress'}</h1>
         {view === 'test'
           ? <TestView account={account} onSave={persist} saveState={saveState} onSignIn={handleSignIn} />
-          : <ProgressView results={results} loading={resultsLoading} onBackToTest={() => navigate('test')} />}
+          : <ProgressView results={results} loading={resultsLoading} error={historyError} onRetry={refreshHistory} onBackToTest={() => navigate('test')} />}
       </main>
     </>
   )

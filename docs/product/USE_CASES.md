@@ -59,7 +59,7 @@
 4. User selects a session to review its scores and insights or starts another test.
 
 **Alternates and errors:**
-- No saved runs: show an empty state and Start a test action.
+- No saved runs: show an empty state and Back to Test action.
 - Network failure: retain any already loaded data and offer Retry.
 - Invalid legacy record: skip it safely or show a recoverable message; never render malformed values as scores.
 

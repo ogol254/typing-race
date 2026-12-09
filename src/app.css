@@ -313,3 +313,50 @@ h1 {
   gap: 0.5rem 1rem;
   align-items: baseline;
 }
+
+.progress-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.progress-summary > div {
+  padding: 0.875rem;
+  border-radius: 0.5rem;
+  background: var(--color-inset);
+}
+
+.progress-summary dt {
+  color: var(--color-muted);
+}
+
+.progress-summary dd {
+  margin: 0.25rem 0 0;
+  color: var(--color-accent);
+  font-size: 1.5rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-view h3 {
+  margin: 1.25rem 0 0.5rem;
+}
+
+.progress-trend p,
+.progress-trend ol {
+  color: var(--color-muted);
+}
+
+.progress-trend ol {
+  padding-inline-start: 1.25rem;
+}
+
+.progress-error {
+  padding: 0.75rem;
+  border-inline-start: 3px solid var(--color-error);
+}
+
+.progress-error .action {
+  margin-block-start: 0.75rem;
+}
