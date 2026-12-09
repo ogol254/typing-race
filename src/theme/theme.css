@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light;
+  --color-background: #f3f4fa;
+  --color-header: #ffffff;
+  --color-surface: #ffffff;
+  --color-inset: #edeaf9;
+  --color-text: #192239;
+  --color-muted: #49546d;
+  --color-border: #c8cfe0;
+  --color-control-border: #727e98;
+  --color-accent: #5135a1;
+  --color-on-accent: #ffffff;
+  --color-correct: #176757;
+  --color-error: #9f343e;
+  --color-focus: #6442c2;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: #111727;
+  --color-header: #171f32;
+  --color-surface: #1d273c;
+  --color-inset: #30294b;
+  --color-text: #f1f3fb;
+  --color-muted: #b7c2db;
+  --color-border: #38455f;
+  --color-control-border: #8996b3;
+  --color-accent: #cbb9ff;
+  --color-on-accent: #261942;
+  --color-correct: #7ce0c6;
+  --color-error: #ffabb0;
+  --color-focus: #cbb9ff;
+}
+
+:root {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

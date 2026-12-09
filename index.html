@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Typing Race</title>
+    <script>
+      // Keep the key and preference rules in sync with src/theme/theme.ts.
+      (() => {
+        let preference
+        try {
+          preference = localStorage.getItem('typing-race.theme')
+        } catch {
+          // Storage can be disabled.
+        }
+        const theme = preference === 'light' || preference === 'dark'
+          ? preference
+          : window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = theme
+        document.documentElement.style.colorScheme = theme
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

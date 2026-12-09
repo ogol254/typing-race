@@ -2,10 +2,10 @@
 
 ## Stage 0 — Foundation
 - Set up the chosen TypeScript frontend stack and core scripts for Netlify deployment.
-- Add lint/typecheck/build scripts and environment variable template with Supabase URL and publishable-key placeholders only.
-- Establish semantic theme tokens, routes or view switching, and responsive shell.
+- Add local test, typecheck, and build scripts for the shell.
+- Issue #1 establishes semantic theme tokens, persisted light/dark/system appearance, and a responsive Test and Progress shell. Test is a placeholder and Progress shows an empty history state. Backend configuration belongs to Stage 2.
 
-**Done when:** the shell runs locally in both themes and Netlify/Supabase setup is documented.
+**Done when:** the shell runs locally in both themes and the Netlify build settings are documented.
 
 ## Stage 1 — Test engine and insights
 - Add bundled passage pools for Easy, Medium, and Hard and duration selection (15/30/60 seconds).
@@ -27,7 +27,7 @@
 
 ## Stage 3 — Progress and polish
 - Add progress summaries and recent-session trend with accessible text alternative.
-- Complete theme preference persistence, mobile layout, keyboard interaction, and error/empty states.
+- Verify mobile layout, keyboard interaction, and error/empty states across the completed MVP.
 - Document Netlify environment variables, preview URL redirects, Supabase setup, and production build steps.
 - Verify production build and deployment configuration.
 
