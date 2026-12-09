@@ -1,6 +1,6 @@
 # Issue 1 CI pilot
 
-The ordinary **Issue 1 local CI** check installs locked dependencies on Node 22 and runs typechecking, application tests, Node evidence tests, and the production build. Netlify builds with `npm run build` and publishes `dist` for human previews.
+The ordinary **Issue 1 local CI** check installs locked dependencies on Node 22 and runs typechecking, application tests, Node evidence tests, and the production build. It then installs Playwright Chromium and its system dependencies and runs the required responsive check. Playwright serves the built `dist` with Vite preview at `127.0.0.1:4179`. In both Test and Progress, the check requires the actual browser width to match the configured 360 × 800 and 1440 × 900 viewports, the document to fit without horizontal scrolling, and the navigation buttons and theme select to fit fully within the viewport without overlapping. It also verifies navigation, the current navigation state, and visible main content by accessible roles. The responsive check uses no TestSprite credentials. Netlify builds with `npm run build` and publishes `dist` for human previews.
 
 The **Issue 1 TestSprite preview** check is limited to an open, non-draft pull request from the same repository's `keyboard-practice` branch into `main`, with a human author, a human-triggered event, and the `testsprite-pilot` label. It depends on local CI and waits for approval in the `testsprite-preview` GitHub Environment. After approval, the job uses the GitHub PR API to confirm current eligibility and match the event's exact head SHA. It checks out that SHA, verifies the checkout hash, then installs dependencies and builds in separate steps without the TestSprite key.
 
@@ -18,12 +18,14 @@ The **Issue 1 TestSprite preview** check is limited to an open, non-draft pull r
 | --- | --- |
 | Navigate between Test and Progress by keyboard and verify visible focus, activation, and the current view | `bd46ef89-28bd-4882-bef9-11f73d6ef5a1` |
 | Choose a theme, reload, and verify the chosen appearance persists | `57f04a42-fc55-4928-8ef0-3b587ff1b88d` |
-| Check desktop and mobile layouts for accessible navigation and theme controls without clipping | `2b8b23c0-9e20-48e1-a36d-68e6b18ec1c7` |
+| Navigate between Test and Progress and verify visible header controls at the default viewport | `2b8b23c0-9e20-48e1-a36d-68e6b18ec1c7` |
 
 These cases cover guest flows without authentication or production data. The pinned `@testsprite/testsprite-cli@0.16.0` runs only the three IDs and waits for results. The gate requires a successful CLI exit and a JSON summary with integer counts of three total, three passed, and zero failed, skipped, or timed-out cases. The artifact contains only those counts. The raw summary, CLI log, and npm cache are kept in a temporary runner directory and removed after the step.
 
 ## Local checks
 
 Run `npm ci`, `npm run typecheck`, `npm test`, `node --test scripts/preview-evidence.node-spec.mjs`, and `npm run build`. The standalone Node tests use summary fixtures and require no TestSprite credentials or network access. The `.node-spec.mjs` suffix keeps them out of Vitest's file discovery. To inspect the built app locally, run `python3 -m http.server 5173 --bind 127.0.0.1 --directory dist`, open `http://127.0.0.1:5173`, and stop the server with Ctrl+C.
+
+After building, install Chromium with `npx playwright install --with-deps chromium` and run `npm run test:responsive`. For an already installed and verified local Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its executable path when running the script. Playwright starts and stops its own preview and requires port 4179 to be free. The explicit `responsive.pw.mjs` match keeps this suite outside Vitest's discovery.
 
 No end-to-end TestSprite run was performed for this edit. Live tunnel behavior and the GitHub check wiring remain unverified.

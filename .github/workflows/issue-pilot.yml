@@ -25,6 +25,8 @@ jobs:
       - run: npm test
       - run: node --test scripts/preview-evidence.node-spec.mjs
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:responsive
 
   preview:
     name: Issue 1 TestSprite preview
