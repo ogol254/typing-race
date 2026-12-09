@@ -10,8 +10,8 @@
 ## Stage 1 — Test engine and insights
 - Add bundled passage pools for Easy, Medium, and Hard and duration selection (15/30/60 seconds).
 - Implement pure scoring and a monotonic-clock test state machine.
-- Capture bounded pace samples and missed-key counts without retaining raw input.
-- Build ready, active, completed, and retry UI aligned to the screenshot direction.
+- Issue #4 provides the ready and active views and final aggregate scores. Issue #5 presents those scores, explains the unsaved guest state, and provides keyboard-accessible retry.
+- In a follow-up, capture bounded pace samples and missed-key counts without retaining raw input, then render the insights with accessible text equivalents. Until then, the result screen explains that these data are unavailable.
 - Cover timing, corrections, WPM/accuracy formulas, zero-input behavior, and end conditions with focused tests.
 
 **Done when:** a guest can complete and retry a test, inspect scores and insights, and results match the scoring specification.

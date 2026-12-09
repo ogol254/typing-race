@@ -11,7 +11,7 @@
 - **FR-06:** Display gross WPM, net WPM, accuracy, elapsed time, correct characters, and incorrect characters.
 - **FR-07:** Offer retry using a fresh passage and same duration, plus navigation to progress.
 - **FR-08:** Offer Easy, Medium, and Hard passage pools; default to Medium. Difficulty does not change scoring formulas.
-- **FR-09:** Show a pacing chart over the completed test and a most-missed-key summary when there is enough input; include accessible text equivalents.
+- **FR-09:** Show a pacing chart over the completed test and a most-missed-key summary when there is enough input, with accessible text equivalents. Deferred until the engine collects pacing samples and missed-key counts. The guest result screen explains their current unavailability.
 
 ### Identity and history
 - **FR-10:** Permit test use while signed out.
@@ -19,7 +19,7 @@
 - **FR-12:** If email sign-in is enabled, use Supabase Auth email delivery for login links/codes and verification; do not add a separate transactional email service for MVP.
 - **FR-13:** Save completed results for authenticated users in Supabase Postgres, with idempotent retry behavior for transient failures.
 - **FR-14:** Read only the current user's results using row-level security (RLS) and show progress summaries and a recent-results trend.
-- **FR-15:** Explain that sign-in is needed to retain results when a guest completes a test; keep the guest result visible during sign-in.
+- **FR-15:** Explain that sign-in is needed to retain results when a guest completes a test. Before Stage 2, explain that sign-in is unavailable and the guest result was unsaved. Once sign-in is implemented, keep the guest result visible during sign-in.
 
 ### Preferences
 - **FR-16:** Support light, dark, and system theme. Default to system and store explicit choice locally.
@@ -49,10 +49,10 @@ The scoring utility is the single source of truth for live and final figures. Pr
 ## Acceptance criteria
 1. Given a visitor on the home/test screen, when they choose a duration and type, the clock starts on the first character and ends at the configured duration.
 2. Given correct and incorrect entries, live and final metrics use the definitions above and corrections update counts.
-3. Given a completed guest test, the visitor can inspect all scores and retry without signing in.
+3. Given a completed guest test, the visitor can inspect all six final metrics and the unsaved status. **Try again** clears the frozen result, loads a different passage at the same difficulty and duration, and focuses the typing field.
 4. Given a completed signed-in test, it is persisted and appears in history after reload.
 5. Given a signed-in user, they can view their own summary/trend; Supabase RLS rejects cross-user reads and writes.
 6. Given auth or save failure, the app explains what happened and offers recovery while retaining the result in the current view.
 7. Given theme changes, the chosen appearance applies immediately and persists through reload.
-8. Given keyboard-only use, a visitor can choose duration, complete the test, reach results, and activate retry.
+8. Given keyboard-only use, a visitor can choose duration and complete the test. Completion from the typing field focuses the result heading, and the next Tab reaches **Try again**.
 9. Given a completed run, pacing and missed-key insights are understandable without relying on chart colors or the chart alone.

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import * as passages from '../typing/passages'
@@ -110,4 +110,58 @@ it('checks the monotonic deadline when the document becomes visible', () => {
   now.mockReturnValue(40000)
   fireEvent(document, new Event('visibilitychange'))
   expect(screen.getByText('30.00 s')).toBeVisible()
+})
+
+it('focuses the completed guest summary and keeps final metrics until keyboard retry', async () => {
+  const now = vi.spyOn(performance, 'now').mockReturnValue(100)
+  render(<TestView />)
+  const user = userEvent.setup()
+  const input = screen.getByRole('textbox')
+  const difficulty = screen.getByRole('combobox', { name: 'Difficulty' })
+  const duration = screen.getByRole('combobox', { name: 'Duration' })
+  await user.selectOptions(difficulty, 'easy')
+  await user.selectOptions(duration, '15')
+  const original = selectPassage('easy')
+  input.focus()
+  await user.keyboard(`${original.text[0]}~`)
+  now.mockReturnValue(15100)
+  await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+
+  const summary = screen.getByRole('region', { name: 'Test complete' })
+  expect(within(summary).getByRole('heading')).toHaveFocus()
+  const expectedMetrics = [
+    ['Net WPM', '1'], ['Accuracy', '50.0%'], ['Elapsed time', '15.00 s'],
+    ['Gross WPM', '2'], ['Correct characters', '1'], ['Incorrect characters', '1'],
+  ]
+  const readMetrics = () => within(summary).getAllByRole('term').map(term => [
+    term.textContent, term.nextElementSibling?.textContent,
+  ])
+  expect(readMetrics()).toEqual(expectedMetrics)
+  expect(within(summary).getByText(/guest result.*wasn’t saved/i)).toBeVisible()
+  expect(within(summary).getByText(/sign-in.*retain.*unavailable/i)).toBeVisible()
+  expect(within(summary).getByText(/pacing and missed-key data.*aren’t collected/i)).toBeVisible()
+  expect(within(summary).queryByRole('link')).not.toBeInTheDocument()
+  expect(difficulty).toBeDisabled()
+  expect(duration).toBeDisabled()
+  expect(input).toHaveAttribute('readonly')
+  await act(async () => {
+    type(input, `${original.text[0]}~x`)
+    now.mockReturnValue(75100)
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  expect(input).toHaveValue(`${original.text[0]}~`)
+  expect(readMetrics()).toEqual(expectedMetrics)
+
+  await user.tab()
+  expect(within(summary).getByRole('button', { name: 'Try again' })).toHaveFocus()
+  await user.keyboard('{Enter}')
+  expect(summary).not.toBeInTheDocument()
+  expect(input).toHaveFocus()
+  expect(input).not.toHaveAttribute('readonly')
+  expect(input).toHaveValue('')
+  expect(duration).toHaveValue('15')
+  expect(difficulty).toHaveValue('easy')
+  expect(screen.getByText('15 s')).toBeVisible()
+  expect(screen.getByText(selectPassage('easy', original.id).text)).toBeInTheDocument()
+  expect(screen.queryByText(original.text)).not.toBeInTheDocument()
 })
