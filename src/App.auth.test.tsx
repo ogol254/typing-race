@@ -77,6 +77,86 @@ function showProgress() {
   fireEvent.click(screen.getByRole('button', { name: 'Progress' }))
 }
 
+it('shows a recoverable history error and retries the current account query', async () => {
+  query.limit.mockResolvedValueOnce({ data: null, error: { message: 'History unavailable' } })
+  query.limit.mockResolvedValueOnce({ data: [row], error: null })
+  renderApp()
+  await screen.findByText(account.email)
+  showProgress()
+  expect(await screen.findByRole('alert')).toHaveTextContent('History unavailable')
+  fireEvent.click(screen.getByRole('button', { name: 'Retry loading history' }))
+  expect(await screen.findByText('Result history')).toBeVisible()
+  expect(await screen.findByText('35 net WPM')).toBeVisible()
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(query.limit).toHaveBeenCalledTimes(2)
+})
+
+it('offers retry after an unexpected history request rejection', async () => {
+  query.limit.mockRejectedValueOnce(new Error('Network disconnected'))
+  query.limit.mockResolvedValueOnce({ data: [row], error: null })
+  renderApp()
+  await screen.findByText(account.email)
+  showProgress()
+  expect(await screen.findByRole('alert')).toHaveTextContent('Check your connection and retry')
+  fireEvent.click(screen.getByRole('button', { name: 'Retry loading history' }))
+  expect(await screen.findByText('35 net WPM')).toBeVisible()
+  expect(query.limit).toHaveBeenCalledTimes(2)
+})
+
+it('renders accessible summary and chronological trend from current-user history', async () => {
+  const older = { ...row, id: '4fc45504-1668-4a34-bfc7-a87a07091420', created_at: '2026-12-07T17:00:00.000Z', net_wpm: 25, accuracy: 80 }
+  const latest = { ...row, id: '5fc45504-1668-4a34-bfc7-a87a07091420', created_at: '2026-12-09T17:00:00.000Z', net_wpm: 45, accuracy: 95 }
+  query.limit.mockResolvedValueOnce({ data: [latest, older, row], error: null })
+  renderApp()
+  await screen.findByText(account.email)
+  showProgress()
+  expect(screen.getByRole('region', { name: 'Summary' })).toBeVisible()
+  expect(screen.getByText('Total tests').parentElement).toHaveTextContent('3')
+  expect(screen.getByText('Best net WPM').parentElement).toHaveTextContent('45')
+  expect(screen.getByText('Average net WPM').parentElement).toHaveTextContent('35')
+  expect(screen.getByText('Latest accuracy').parentElement).toHaveTextContent('95.0%')
+  const trend = screen.getByRole('list', { name: 'Chronological net WPM trend' })
+  expect(within(trend).getAllByRole('listitem').map(item => item.textContent)).toEqual([
+    expect.stringContaining('25'), expect.stringContaining('35'), expect.stringContaining('45'),
+  ])
+  expect(screen.getByText(/Text equivalent:.*25.*35.*45/)).toBeVisible()
+  expect(query.eq).toHaveBeenCalledWith('user_id', account.id)
+})
+
+it('keeps a newly saved session when an older history request finishes afterward', async () => {
+  let finishHistory!: (response: { data: typeof row[]; error: null }) => void
+  query.limit.mockReturnValueOnce(new Promise(resolve => { finishHistory = resolve }))
+  query.single.mockImplementationOnce(async () => ({
+    data: { ...query.insert.mock.lastCall?.[0], created_at: row.created_at }, error: null,
+  }))
+  renderApp()
+  await screen.findByText(account.email)
+
+  const result = finishTest()
+  expect(await result.findByText('Saved to your account.')).toBeVisible()
+  const savedWpm = Math.round(query.insert.mock.calls[0][0].net_wpm)
+  await act(async () => { finishHistory({ data: [], error: null }) })
+  showProgress()
+
+  expect(await screen.findByText(`${savedWpm} net WPM`)).toBeVisible()
+  expect(within(screen.getByRole('list', { name: 'Session list' })).getAllByRole('listitem')).toHaveLength(1)
+})
+
+it('reloads saved history into the progress view for the signed-in account', async () => {
+  query.limit.mockResolvedValue({ data: [row], error: null })
+  const firstLoad = renderApp()
+  await screen.findByText(account.email)
+  firstLoad.unmount()
+
+  renderApp()
+  await screen.findByText(account.email)
+  showProgress()
+  expect(await screen.findByText('35 net WPM')).toBeVisible()
+  expect(screen.getByText('Total tests').parentElement).toHaveTextContent('1')
+  expect(query.eq).toHaveBeenLastCalledWith('user_id', account.id)
+  expect(query.limit).toHaveBeenCalledTimes(2)
+})
+
 it('shows account-scoped history and clears it on sign-out', async () => {
   query.limit.mockResolvedValueOnce({ data: [row], error: null })
   const { unmount } = renderApp()
@@ -165,7 +245,8 @@ it('keeps the score after a failed save and retries with the same result ID', as
   expect(query.insert).toHaveBeenCalledTimes(2)
   expect(query.insert.mock.calls[1][0]).toEqual(query.insert.mock.calls[0][0])
   showProgress()
-  expect(screen.getAllByRole('listitem')).toHaveLength(1)
+  const sessionList = screen.getByRole('list', { name: 'Session list' })
+  expect(within(sessionList).getAllByRole('listitem')).toHaveLength(1)
 })
 
 it('rejects history containing a row for another account', async () => {
