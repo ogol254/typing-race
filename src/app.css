@@ -189,6 +189,37 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+.test-result {
+  margin-block: 1rem;
+  padding: clamp(0.875rem, 3vw, 1.5rem);
+  border-radius: 0.5rem;
+  background: var(--color-inset);
+}
+
+.test-result h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.test-result .test-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+
+.result-score {
+  grid-column: 1 / -1;
+}
+
+.result-score dd {
+  color: var(--color-accent);
+  font-size: clamp(2.75rem, 9vw, 4rem);
+  line-height: 1.1;
+}
+
+.test-result .action {
+  margin-block: 0 0.5rem;
+}
+
 .test-passage,
 .typing-test textarea {
   font-family: ui-monospace, monospace;
