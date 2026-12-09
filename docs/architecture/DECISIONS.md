@@ -9,7 +9,7 @@
 The repository is an empty starter. The product needs a responsive typing loop, optional Google sign-in, private progress history, and guest mode. The owner selected Netlify for deployment and Supabase for authentication and database. Reference screenshots also show public leaderboard and test insights.
 
 ### Decision
-Use a TypeScript client app (recommended React + Vite) deployed to Netlify, Supabase Auth with Google provider, and a Postgres `public.test_results` table protected by RLS. If email-based sign-in is enabled, Supabase Auth handles its authentication emails; no separate transactional email service is in scope. Keep scoring pure and client-side for personal history. Store theme preference locally. Include pacing and missed-key insights; defer the global leaderboard.
+Use a TypeScript client app deployed to Netlify, Supabase Auth with Google as the only provider, and a Postgres `public.test_results` table protected by RLS. Keep scoring pure and client-side for personal history. Store theme preference locally. Include pacing and missed-key insights; defer the global leaderboard.
 
 ### Consequences
 - Netlify hosts the app; Supabase owns identity and history.

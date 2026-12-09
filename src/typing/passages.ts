@@ -26,3 +26,7 @@ export function selectPassage(difficulty: Difficulty, previousId?: string): Pass
   const [first, second] = pools[difficulty]
   return first.id === previousId ? second : first
 }
+
+export function findPassage(difficulty: Difficulty, id: string): Passage | undefined {
+  return pools[difficulty].find(passage => passage.id === id)
+}

@@ -17,11 +17,10 @@
 **Done when:** a guest can complete and retry a test, inspect scores and insights, and results match the scoring specification.
 
 ## Stage 2 — Identity and persistence
-- Configure Supabase Auth with Google provider and redirect URLs for localhost, Netlify production, and deploy previews.
-- Configure Supabase Auth email templates only if email-based sign-in/verification is enabled; no separate transactional email service is planned.
+- Configure Supabase Auth with Google provider only and redirect URLs for localhost, Netlify production, and deploy previews.
 - Create a versioned Supabase migration for `test_results`, constraints, indexes, required grants, and RLS policies.
 - Implement per-user Postgres repository and restrictive RLS.
-- Show saving/saved/error states while preserving guest result in memory.
+- Show saving/saved/error states. Preserve the completed guest summary across same-tab Google sign-in without retaining raw input, and let the user choose whether to save it.
 
 **Done when:** signed-in results survive reload; guest mode remains functional; cross-user access is denied by RLS.
 

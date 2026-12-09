@@ -138,7 +138,7 @@ it('focuses the completed guest summary and keeps final metrics until keyboard r
   ])
   expect(readMetrics()).toEqual(expectedMetrics)
   expect(within(summary).getByText(/guest result.*wasn’t saved/i)).toBeVisible()
-  expect(within(summary).getByText(/sign-in.*retain.*unavailable/i)).toBeVisible()
+  expect(within(summary).getByText(/sign-in.*required to retain results/i)).toBeVisible()
   expect(within(summary).getByText(/pacing and missed-key data.*aren’t collected/i)).toBeVisible()
   expect(within(summary).queryByRole('link')).not.toBeInTheDocument()
   expect(difficulty).toBeDisabled()

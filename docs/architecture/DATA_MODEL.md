@@ -45,7 +45,7 @@ This is a policy sketch, not a complete migration. Add required grants, constrai
 Read a bounded page of the current user's rows ordered by `created_at` descending. RLS is the authorization boundary; client-side filters are only query optimization. Calculate MVP summaries from loaded history and paginate if needed. Never query other users' rows for personal progress.
 
 ## Email and identity
-Supabase Auth owns identity and its user records. The app does not copy email into test result rows. If email login/verification is enabled, Supabase Auth sends the authentication emails; no separate email service is in the MVP architecture. Google sign-in remains the primary requested method.
+Supabase Auth owns identity and its user records. Google is the only supported auth provider. The app does not copy email into test result rows.
 
 ## Retention and deletion
 MVP exposes no account deletion UI. Before launch, decide whether users need result deletion/account deletion and document retention behavior. Do not promise deletion until Auth and Postgres deletion paths are implemented.

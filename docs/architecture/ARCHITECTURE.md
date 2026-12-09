@@ -1,7 +1,7 @@
 # Architecture
 
 ## Decision summary
-The repository has no existing application code or framework constraints. For MVP, use a client-rendered TypeScript web app (recommended: React + Vite) deployed on Netlify, with Supabase Auth for Google sign-in and Supabase Postgres for private result history. Use Supabase Auth email delivery only if email authentication is enabled. Keep the test usable in the browser without Supabase connectivity.
+The repository has no existing application code or framework constraints. For MVP, use a client-rendered TypeScript web app deployed on Netlify, with Supabase Auth restricted to Google sign-in and Supabase Postgres for private result history. Keep the test usable in the browser without Supabase connectivity.
 
 ## Context and boundaries
 The browser owns the interactive test loop and local theme preference. Supabase Auth establishes identity; Postgres persists user-owned result rows. No privileged application server is required for MVP if all database access is protected by RLS. Public passage content ships with the app.
@@ -10,7 +10,7 @@ The browser owns the interactive test loop and local theme preference. Supabase 
 flowchart LR
   U[User] --> UI[Web client: Test, Results, Progress]
   UI --> TE[Test engine and scoring]
-  UI --> AUTH[Supabase Auth\nGoogle provider / optional email]
+  UI --> AUTH[Supabase Auth\nGoogle provider only]
   AUTH --> ID[Supabase session / user UUID]
   UI --> DB[Supabase Postgres\npublic.test_results]
   DB --> RULES[Row Level Security\nowner user_id only]
@@ -23,8 +23,8 @@ flowchart LR
 - **Presentation:** routes/views, controls, accessible status, theme tokens.
 - **Test engine:** ready → running → completed state machine; timing based on monotonic clock; immutable final result.
 - **Scoring:** pure calculation from passage, input, and elapsed time; no UI or Supabase imports.
-- **Auth adapter:** observe Supabase session, sign in with Google (and email if configured), sign out, return normalized user and errors.
-- **Result repository:** save/query current user's Postgres rows through Supabase client; expose pending/saved/error states. Guest runs remain in memory.
+- **Auth adapter:** use the official `@supabase/supabase-js` client to manage Google OAuth redirects/session lifecycle and return normalized user and errors; this avoids hand-rolling token handling.
+- **Result repository:** save/query current user's Postgres rows through Supabase client; expose pending/saved/error states. Guest runs stay local. A completed guest result can be restored in the same tab after Google sign-in from session storage containing only scores and result metadata, never raw input or account identity. Saving that result is explicit.
 - **Progress selectors:** calculate totals, best/average net WPM, latest accuracy and chronological series from loaded records.
 
 ## State flow
@@ -50,7 +50,7 @@ stateDiagram-v2
 6. Progress reads only the current user's RLS-protected rows and derives summaries locally for MVP.
 
 ## Hosting and configuration
-Deploy the frontend to Netlify. Configure the production site URL and deploy-preview URLs in Supabase Auth redirect allowlists and Google OAuth settings. Set the Supabase project URL and publishable key as Netlify environment variables. These values are intended for browser use; never ship a Supabase service-role/secret key to the client. If email sign-in is enabled, configure auth email templates and sender behavior in Supabase Auth; no separate email provider is planned for MVP.
+Deploy the frontend to Netlify. Configure the production site URL and deploy-preview URLs in Supabase Auth redirect allowlists and Google OAuth settings. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as Netlify environment variables. These values are intended for browser use; never ship a Supabase service-role/secret key to the client.
 
 ## Failure behavior
 - Auth unavailable: guest test remains available; show sign-in feedback.

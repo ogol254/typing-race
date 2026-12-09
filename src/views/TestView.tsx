@@ -2,14 +2,36 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { advance, createRun, durations } from '../typing/engine'
-import type { Duration } from '../typing/engine'
+import type { Duration, Run } from '../typing/engine'
 import { acceptsEdit } from '../typing/input'
 import { difficulties, selectPassage } from '../typing/passages'
 import type { Difficulty } from '../typing/passages'
 import { formatAccuracy, formatWpm, score } from '../typing/scoring'
+import { clearGuestResult, readGuestResult, storeGuestResult } from '../data/guestResult'
+import { createResultId } from '../data/results'
+import type { Account } from '../data/supabase'
+import type { TestResult } from '../typing/engine'
 
-export function TestView() {
-  const [run, setRun] = useState(() => createRun(selectPassage('medium'), 30))
+type TestViewProps = {
+  account: Account | null
+  onSave: (result: TestResult, id: string, ownerId: string) => void
+  saveState: { id: string; message: string } | null
+  onSignIn: () => void
+}
+
+export function TestView({ account = null, onSave = () => {}, saveState = null, onSignIn = () => {} }: Partial<TestViewProps>) {
+  const [restored] = useState(readGuestResult)
+  const [run, setRun] = useState<Run>(() => restored ? {
+    phase: 'completed', result: restored.result, passage: restored.passage, input: '',
+    durationSeconds: restored.result.durationSeconds, elapsedMs: restored.result.elapsedMs,
+  } : createRun(selectPassage('medium'), 30))
+  const [attempt, setAttempt] = useState<{ id: string; ownerId: string | null } | null>(
+    () => restored ? { id: restored.id, ownerId: null } : null,
+  )
+  const preparedResult = useRef<TestResult | null>(restored?.result ?? null)
+  const accountId = account?.id ?? null
+  const ownedByAnotherAccount = Boolean(attempt?.ownerId && attempt.ownerId !== accountId)
+  const saveMessage = !ownedByAnotherAccount && saveState?.id === attempt?.id ? saveState?.message : undefined
   const field = useRef<HTMLTextAreaElement>(null)
   const resultHeading = useRef<HTMLHeadingElement>(null)
   const passagePanel = useRef<HTMLDivElement>(null)
@@ -55,11 +77,33 @@ export function TestView() {
     const { value } = event.currentTarget
     const { inputType, data, isComposing } = event.nativeEvent as InputEvent
     if (isComposing || !acceptsEdit(input, value, inputType, data)) return
+    if (phase === 'ready' && value) setAttempt({ id: createResultId(), ownerId: accountId })
     const now = performance.now()
     setRun(current => advance(current, now, value))
   }
 
+  useEffect(() => {
+    if (!result || !attempt || preparedResult.current === result) return
+    preparedResult.current = result
+    if (!attempt.ownerId) {
+      storeGuestResult(attempt.id, result)
+    } else if (attempt.ownerId === accountId) {
+      onSave(result, attempt.id, attempt.ownerId)
+    }
+  }, [result, attempt, accountId, onSave])
+
+  function saveCurrentResult() {
+    if (!result || !attempt || !accountId || ownedByAnotherAccount) return
+    if (!attempt.ownerId) {
+      clearGuestResult()
+      setAttempt({ ...attempt, ownerId: accountId })
+    }
+    onSave(result, attempt.id, accountId)
+  }
+
   function retry() {
+    clearGuestResult()
+    setAttempt(null)
     // Make the field editable before focusing it within the mobile user gesture.
     flushSync(() => setRun(createRun(selectPassage(passage.difficulty, passage.id), durationSeconds)))
     field.current?.focus()
@@ -80,7 +124,15 @@ export function TestView() {
             <div><dt>Incorrect characters</dt><dd>{result.incorrectChars}</dd></div>
           </dl>
           <button type="button" className="action" onClick={retry}>Try again</button>
-          <p>This guest result wasn’t saved. Sign-in is required to retain results and is currently unavailable.</p>
+          {!ownedByAnotherAccount && (account
+            ? <button type="button" className="action" onClick={saveCurrentResult}
+                disabled={saveMessage === 'Saving…' || saveMessage === 'Saved to your account.'}>
+                {saveMessage === 'Saved to your account.' ? 'Saved' : 'Save result'}
+              </button>
+            : <button type="button" className="action" onClick={onSignIn}>Sign in with Google to save</button>)}
+          <p>{saveMessage ?? (ownedByAnotherAccount ? 'This result belongs to a different account.'
+            : account ? 'This result is ready to save.'
+              : 'This guest result wasn’t saved. Sign-in is required to retain results.')}</p>
           <p>Pacing and missed-key data aren’t collected in this version.</p>
         </section>
       )}
