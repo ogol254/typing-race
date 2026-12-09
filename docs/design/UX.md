@@ -31,7 +31,7 @@ Use a comfortable monospace face for passage and input. Keep the passage centere
 ### Result state
 Make net WPM the visual anchor. Put accuracy and elapsed time nearby. Show gross WPM and correct/incorrect character counts as supporting detail. On completion, move focus from the typing field to the result heading so the next Tab reaches **Try again**. Leave focus in place if the visitor has moved to another control. Keep the final input read-only and lock the settings until retry. Retry loads a fresh passage at the same difficulty and duration and returns focus to the editable typing field.
 
-The guest result screen explains that the current run was unsaved and sign-in is required to retain results. Sign-in remains unavailable until Stage 2. The screen shows final metrics and explains that pacing and missed-key data are currently unavailable. Add the compact pacing chart and most-missed-keys list with accessible text equivalents once the engine captures those data.
+The guest result screen explains that the current run was not saved and offers Google sign-in to retain it. Keep the current result visible while sign-in completes; if the account becomes available, offer an explicit save action with retry. The screen shows final metrics and explains that pacing and missed-key data are currently unavailable. Add the compact pacing chart and most-missed-keys list with accessible text equivalents once the engine captures those data.
 
 ### Progress state
 Show total tests, personal best and average net WPM, latest accuracy, a chronological trend, and a readable list of sessions. The chart must have a text/list equivalent. Include loading, recoverable error, and honest empty states for new accounts.

@@ -1,13 +1,79 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AppHeader } from './components/AppHeader'
 import type { View } from './components/AppHeader'
+import { currentAccount, loadResults, signInWithGoogle, signOut, supabase, saveResult } from './data/supabase'
+import type { Account } from './data/supabase'
+import type { TestResult } from './typing/engine'
+import type { SavedResult } from './data/results'
 import { ProgressView } from './views/ProgressView'
 import { TestView } from './views/TestView'
 
 export function App() {
   const [view, setView] = useState<View>('test')
+  const [{ account, generation }, setSession] = useState<{ account: Account | null; generation: number }>({
+    account: null, generation: 0,
+  })
+  const activeAccountId = useRef<string | null>(null)
+  const activeGeneration = useRef(0)
+  const accountId = account?.id ?? null
+  const [results, setResults] = useState<SavedResult[]>([])
+  const [resultsLoading, setResultsLoading] = useState(false)
+  const [accountError, setAccountError] = useState('')
+  const [saveState, setSaveState] = useState<{ id: string; message: string } | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const focusOnNavigate = useRef(false)
+
+  useEffect(() => {
+    let active = true
+    let receivedAuthEvent = false
+
+    function updateSession(next: Account | null) {
+      const nextId = next?.id ?? null
+      if (activeAccountId.current !== nextId) {
+        activeAccountId.current = nextId
+        activeGeneration.current += 1
+        setResults([])
+        setResultsLoading(nextId !== null)
+        setSaveState(null)
+      }
+      setSession({ account: next, generation: activeGeneration.current })
+      setAccountError('')
+    }
+
+    void currentAccount().then(({ data, error }) => {
+      if (!active || receivedAuthEvent) return
+      updateSession(data)
+      if (error) setAccountError(error)
+    })
+    const subscription = supabase?.auth.onAuthStateChange((_event, session) => {
+      if (!active) return
+      receivedAuthEvent = true
+      updateSession(session?.user ? { id: session.user.id, email: session.user.email ?? null } : null)
+    }).data.subscription
+    return () => {
+      active = false
+      activeAccountId.current = null
+      activeGeneration.current += 1
+      subscription?.unsubscribe()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!accountId) return
+    let active = true
+    void loadResults(accountId).then(({ data, error }) => {
+      if (!active || activeGeneration.current !== generation) return
+      if (data) {
+        setResults(previous => {
+          const savedIds = new Set(previous.map(row => row.id))
+          return [...previous, ...data.filter(row => !savedIds.has(row.id))].slice(0, 100)
+        })
+      }
+      if (error) setAccountError(error)
+      setResultsLoading(false)
+    })
+    return () => { active = false }
+  }, [accountId, generation])
 
   useLayoutEffect(() => {
     if (focusOnNavigate.current) {
@@ -22,13 +88,38 @@ export function App() {
     setView(next)
   }
 
+  async function handleSignIn() {
+    const { error } = await signInWithGoogle()
+    if (error && activeGeneration.current === generation) setAccountError(error)
+  }
+
+  async function handleSignOut() {
+    const { error } = await signOut()
+    if (error && activeGeneration.current === generation) setAccountError(error)
+  }
+
+  const persist = useCallback(async (result: TestResult, id: string, ownerId: string) => {
+    if (accountId !== ownerId || activeGeneration.current !== generation) return
+    setSaveState({ id, message: 'Saving…' })
+    const { data, error } = await saveResult(ownerId, result, id)
+    if (activeGeneration.current !== generation) return
+    if (data) {
+      setResults(previous => [data, ...previous.filter(item => item.id !== id)].slice(0, 100))
+    }
+    const message = data ? 'Saved to your account.' : error ?? 'Could not save this result. You can retry.'
+    setSaveState(previous => previous?.id === id ? { id, message } : previous)
+  }, [accountId, generation])
+
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <AppHeader view={view} onNavigate={navigate} />
+      <AppHeader view={view} onNavigate={navigate} account={account} onSignIn={handleSignIn} onSignOut={handleSignOut} />
+      {accountError && <p role="alert" className="account-error">{accountError}</p>}
       <main id="main-content" tabIndex={-1} aria-labelledby="view-title">
         <h1 id="view-title" ref={heading} tabIndex={-1}>{view === 'test' ? 'Test' : 'Progress'}</h1>
-        {view === 'test' ? <TestView /> : <ProgressView onBackToTest={() => navigate('test')} />}
+        {view === 'test'
+          ? <TestView account={account} onSave={persist} saveState={saveState} onSignIn={handleSignIn} />
+          : <ProgressView results={results} loading={resultsLoading} onBackToTest={() => navigate('test')} />}
       </main>
     </>
   )

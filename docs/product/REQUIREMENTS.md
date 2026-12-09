@@ -16,10 +16,10 @@
 ### Identity and history
 - **FR-10:** Permit test use while signed out.
 - **FR-11:** Support Google sign-in and sign-out through Supabase Auth; show the current account and an actionable auth error.
-- **FR-12:** If email sign-in is enabled, use Supabase Auth email delivery for login links/codes and verification; do not add a separate transactional email service for MVP.
+- **FR-12:** Do not offer email/password, magic-link, or any authentication provider other than Google.
 - **FR-13:** Save completed results for authenticated users in Supabase Postgres, with idempotent retry behavior for transient failures.
 - **FR-14:** Read only the current user's results using row-level security (RLS) and show progress summaries and a recent-results trend.
-- **FR-15:** Explain that sign-in is needed to retain results when a guest completes a test. Before Stage 2, explain that sign-in is unavailable and the guest result was unsaved. Once sign-in is implemented, keep the guest result visible during sign-in.
+- **FR-15:** Explain that sign-in is needed to retain results when a guest completes a test, and keep the current result visible during sign-in.
 
 ### Preferences
 - **FR-16:** Support light, dark, and system theme. Default to system and store explicit choice locally.

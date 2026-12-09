@@ -1,8 +1,13 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { App } from './App'
 import { ThemeProvider } from './theme/ThemeProvider'
+
+vi.hoisted(() => {
+  vi.stubEnv('VITE_SUPABASE_URL', '')
+  vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', '')
+})
 
 function renderShell() {
   render(<ThemeProvider><App /></ThemeProvider>)
@@ -28,7 +33,7 @@ it('opens Test and lets keyboard users visit the empty Progress view and return'
   expect(progress).toHaveAttribute('aria-current', 'page')
   expect(test).not.toHaveAttribute('aria-current')
   expect(screen.getByRole('heading', { level: 1, name: 'Progress' })).toHaveFocus()
-  expect(screen.getByText('No saved results are available yet.')).toBeVisible()
+  expect(screen.getByText(/No saved results are available yet/)).toBeVisible()
   await user.tab()
   expect(screen.getByRole('button', { name: 'Back to Test' })).toHaveFocus()
   await user.keyboard('{Enter}')
@@ -46,7 +51,19 @@ it('offers a labeled native theme selector', async () => {
   await user.tab()
   await user.tab()
   await user.tab()
+  await user.tab()
   expect(select).toHaveFocus()
   await user.selectOptions(select, 'dark')
   expect(document.documentElement.dataset.theme).toBe('dark')
+})
+
+it('keeps typing available when Google sign-in is unconfigured', async () => {
+  const user = renderShell()
+  await user.click(screen.getByRole('button', { name: 'Sign in with Google' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Sign-in is not configured.')
+
+  const input = screen.getByRole('textbox')
+  await user.type(input, 'A')
+  expect(input).toHaveValue('A')
+  expect(screen.getByRole('combobox', { name: 'Duration' })).toBeDisabled()
 })

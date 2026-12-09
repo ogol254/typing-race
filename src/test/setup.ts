@@ -7,6 +7,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   localStorage.clear()
+  sessionStorage.clear()
   delete document.documentElement.dataset.theme
   document.documentElement.style.removeProperty('color-scheme')
 })

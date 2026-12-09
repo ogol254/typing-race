@@ -17,7 +17,7 @@ People who want to improve typing speed need a quick practice loop and a credibl
 5. Provide comfortable light and dark appearances across screen sizes.
 
 ## MVP scope and later phase
-MVP includes solo timed tests, difficulty and duration selection, result insights (pacing and missed keys), private saved history, Google sign-in, optional email authentication through Supabase Auth, and light/dark/system themes. Public leaderboards, multiplayer racing, friends/following, custom passage authoring, lessons, gamification, billing, mobile-native apps, and AI-generated content are later-phase or excluded work. The inspiration screenshots show a global leaderboard; defer it until public score privacy, ranking validation, and moderation are designed.
+MVP includes solo timed tests, difficulty and duration selection, result insights (pacing and missed keys), private saved history, Google-only sign-in through Supabase Auth, and light/dark/system themes. Public leaderboards, multiplayer racing, friends/following, custom passage authoring, lessons, gamification, billing, mobile-native apps, and AI-generated content are later-phase or excluded work. The inspiration screenshots show a global leaderboard; defer it until public score privacy, ranking validation, and moderation are designed.
 
 ## Users and primary journey
 A casual learner arrives, chooses a duration, starts typing a displayed passage, finishes or reaches the time limit, reviews the result, then retries or signs in to retain it. A returning signed-in learner opens progress and compares recent sessions.
@@ -31,7 +31,7 @@ A casual learner arrives, chooses a duration, starts typing a displayed passage,
 - The result view shows duration, gross WPM, net WPM, accuracy, correct/incorrect character counts, pacing-over-time insight, and most-missed-key summary when sample size allows.
 - Results offer **Try again** and a clear route back to progress/home.
 - Signed-out users can practice and see the current result. Prompt them to sign in to save it; do not block practice.
-- Google sign-in/out uses Supabase Auth. If email sign-in is enabled, authentication email delivery is handled by Supabase Auth; no separate transactional email service is in MVP.
+- Google is the only supported authentication provider for MVP; Supabase Auth owns sign-in and sign-out. No email/password, magic-link, or other provider is supported.
 - Signed-in results are saved to Supabase Postgres and protected by row-level security (RLS), scoped to the authenticated owner.
 - Progress shows total tests, best net WPM, average net WPM, latest accuracy, and a chronological trend of recent results. Charts have a readable equivalent. Empty history offers a start-test action.
 - Theme can be set to light, dark, or system; the selected preference persists locally. Honor system preference by default.
