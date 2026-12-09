@@ -1,0 +1,85 @@
+# Use cases
+
+## Actors
+- **Guest learner:** practices without an account; current result is available for the current session only.
+- **Signed-in learner:** authenticates with Google, saves runs to a private history, and reviews progress.
+- **Supabase services:** authenticate users and store/read owner-scoped result rows.
+
+## UC-01 — Complete a guest typing test
+**Goal:** Take a timed test and understand the result without account setup.
+
+**Preconditions:** App is available; user may be signed out.
+
+**Main flow:**
+1. User opens Test and sees the default Medium difficulty and 30-second duration.
+2. User optionally chooses Easy/Medium/Hard and a 15/30/60-second duration.
+3. User focuses the passage input and types; the first accepted character starts the timer.
+4. The app updates time remaining, WPM, accuracy, and per-character feedback.
+5. The timer expires or the passage is completed; the app freezes the run and calculates final metrics.
+6. The app shows net WPM, gross WPM, accuracy, elapsed time, correct/incorrect counts, pacing, and missed-key insight where available.
+7. User selects Try again to receive a fresh passage with the same settings, or visits Progress/signs in.
+
+**Alternates and errors:**
+- If the user types nothing, time does not start and no result is saved.
+- If the user corrects text before completion, counts and score reflect the current committed input, not abandoned keystrokes.
+- If the user reloads before sign-in/save, the guest result may be lost; the UI must say guest results are not retained across sessions.
+- If the passage finishes before the countdown, the run completes with actual elapsed time.
+
+**Postconditions:** A result is visible in memory. No cloud record is created for a guest.
+
+## UC-02 — Sign in and save a completed run
+**Goal:** Retain a test result in a personal account.
+
+**Preconditions:** User has completed a run; Google provider is configured.
+
+**Main flow:**
+1. User selects Sign in with Google or Sign in to save from the result view.
+2. Supabase Auth completes Google sign-in and returns an authenticated user UUID.
+3. The app keeps the guest result visible while auth state changes.
+4. The app saves a validated result under `users/{uid}/results/{resultId}`.
+5. The app confirms saved status only after Supabase confirms the insert.
+
+**Alternates and errors:**
+- User cancels Google sign-in: return to result with no loss of score and no save claim.
+- Auth unavailable: preserve result and offer retry.
+- Database insert fails: show a clear error and Retry save action; do not duplicate rows on retry.
+- Session expires: request sign-in again and retain the current view state where possible.
+
+**Postconditions:** A successful save appears in that user's history after reload. Other users cannot read it.
+
+## UC-03 — Review personal progress
+**Goal:** Understand whether typing speed and accuracy are improving.
+
+**Preconditions:** User is signed in.
+
+**Main flow:**
+1. User opens Progress.
+2. The app loads the signed-in user's latest result history only.
+3. The app shows test count, best and average net WPM, latest accuracy, chronological trend, and session details.
+4. User selects a session to review its scores and insights or starts another test.
+
+**Alternates and errors:**
+- No saved runs: show an empty state and Back to Test action.
+- Network failure: retain any already loaded data and offer Retry.
+- Invalid legacy record: skip it safely or show a recoverable message; never render malformed values as scores.
+
+**Postconditions:** No records outside the current user's scope are requested or displayed.
+
+## UC-04 — Change appearance
+**Goal:** Use a comfortable theme across sessions.
+
+**Main flow:** User chooses Light, Dark, or System; the app applies it immediately and persists an explicit choice locally.
+
+**Postconditions:** Theme remains consistent after navigation/reload. System mode follows the OS preference.
+
+## UC-05 — Inspect typing weaknesses
+**Goal:** Identify pace variation and commonly mistyped keys after a run.
+
+**Preconditions:** At least one test has enough input to produce samples.
+
+**Main flow:** The result view shows a pacing chart across the run and a most-missed-key summary; a text equivalent makes the same information available without chart/color perception.
+
+**Postconditions:** Insights are derived from the completed run and do not require separate user identity data.
+
+## UC-06 — Future: compare on a global leaderboard
+This is intentionally outside MVP. Before implementation, define opt-in display name, privacy controls, ranking validation, rate limits, abuse moderation, and how inaccurate/client-generated scores are handled. A public leaderboard must not expose email, raw input, or private history.

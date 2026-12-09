@@ -1,0 +1,35 @@
+import { ThemeSelect } from './ThemeSelect'
+import type { Account } from '../data/supabase'
+
+const views = { test: 'Test', progress: 'Progress' } as const
+export type View = keyof typeof views
+
+type Props = {
+  view: View
+  onNavigate: (view: View) => void
+  account: Account | null
+  onSignIn: () => void
+  onSignOut: () => void
+}
+
+export function AppHeader({ view, onNavigate, account, onSignIn, onSignOut }: Props) {
+  return (
+    <header className="app-header">
+      <div className="header-inner">
+        <span className="brand">Typing Race</span>
+        <nav aria-label="Practice">
+          {(Object.keys(views) as View[]).map((destination) => (
+            <button type="button" key={destination} aria-current={view === destination ? 'page' : undefined}
+              onClick={() => onNavigate(destination)}>{views[destination]}</button>
+          ))}
+        </nav>
+        <div className="account-actions">
+          {account
+            ? <><span>{account.email ?? 'Signed in'}</span><button type="button" onClick={onSignOut}>Sign out</button></>
+            : <button type="button" onClick={onSignIn}>Sign in with Google</button>}
+        </div>
+        <ThemeSelect />
+      </div>
+    </header>
+  )
+}
