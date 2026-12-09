@@ -23,7 +23,7 @@ Keep navigation to Test and Progress for MVP. On small screens, simplify the hea
 
 ## Screen behavior
 ### Ready state
-Show difficulty and duration choices with defaults (Medium and 30 seconds), a clear start instruction, and an idle timer. Starting the test places focus in the typing input. The timer begins at the first accepted character, not when the page loads or the user selects an option.
+Show difficulty and duration choices with defaults (Medium and 30 seconds), a clear start instruction, and an idle timer. Users can tab to or tap the labeled typing field. The English passages accept single printable ASCII characters and native deletions, including selection edits. Paste, drop, composition updates, and automatic replacements are excluded from scoring. The timer begins at the first accepted character, not when the page loads or the user selects an option.
 
 ### Active state
 Use a comfortable monospace face for passage and input. Keep the passage centered in a readable column. Show time remaining, live WPM, and accuracy in a compact stats row inspired by the reference. Distinguish correct, incorrect, and pending characters with both color and non-color treatments. Keep the current character/caret obvious. Auto-scroll the active line without abrupt layout movement. Avoid network calls on each keypress.

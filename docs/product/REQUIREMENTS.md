@@ -32,7 +32,7 @@ Use `performance.now()` for elapsed duration and clamp elapsed seconds to the se
 - **Accuracy:** `C / N * 100`, or 100% when `N = 0`.
 - **Net WPM:** `max(0, grossWPM - I / 5 / elapsedMinutes)`.
 - Round displayed WPM to the nearest integer and accuracy to one decimal place. Preserve unrounded numeric values in saved result records where practical.
-- Define elapsed time as actual active duration, excluding pre-start time. A zero-length run is not saveable.
+- Define elapsed time as actual active duration, excluding pre-start time. Display 0 WPM when elapsed time is zero. A zero-length run is not saveable.
 
 The scoring utility is the single source of truth for live and final figures. Product owner approval of this convention is a release decision.
 

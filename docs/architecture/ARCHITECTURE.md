@@ -45,7 +45,7 @@ stateDiagram-v2
 1. Select duration and passage; no timer starts yet.
 2. First input captures a monotonic start timestamp and enters running state.
 3. Input changes update character feedback and derive live metrics from the same pure scorer used at completion.
-4. Completion freezes input and elapsed time; show results immediately.
+4. Completion freezes input and elapsed time. A deadline takes precedence over input arriving at or after it. A passage finishes when committed input reaches its length, including any mistakes. The readonly and runtime-frozen result contains the passage ID, difficulty, selected duration, actual elapsed milliseconds, and unrounded scores and counts. Raw input stays in the view state for feedback and is excluded from the result.
 5. If authenticated, persist the result with owner UID. If guest, keep the result visible and offer sign-in to save.
 6. Progress reads only the current user's RLS-protected rows and derives summaries locally for MVP.
 

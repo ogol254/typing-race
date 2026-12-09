@@ -16,7 +16,7 @@ it('opens Test and lets keyboard users visit the empty Progress view and return'
   const progress = within(nav).getByRole('button', { name: 'Progress' })
   expect(screen.getByRole('banner')).toBeInTheDocument()
   expect(within(screen.getByRole('main')).getByRole('heading', { level: 1, name: 'Test' })).toBeVisible()
-  expect(screen.getByText('The typing test is being prepared.')).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'Typing practice' })).toBeVisible()
   expect(test).toHaveAttribute('aria-current', 'page')
 
   await user.tab()
