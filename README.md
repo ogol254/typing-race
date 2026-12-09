@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. The current shell has Test and Progress views with a Test placeholder and an empty history state. It runs locally without environment variables or a backend.
+Open the local URL printed by Vite. The Test view offers timed guest practice with bundled passages, live feedback, and an in-memory result. The Progress view shows an empty history state. It runs locally without environment variables or a backend.
 
 Use the **Theme** menu to choose System, Light, or Dark. System follows the device appearance, including changes while the app is open. Explicit choices are stored in the browser and applied before React renders on reload. When browser storage is blocked, the choice applies for the current session.
 

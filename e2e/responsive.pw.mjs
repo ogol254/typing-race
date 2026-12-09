@@ -55,3 +55,28 @@ test('Test and Progress fit the viewport and remain navigable', async ({ page, v
   await expect(testButton).toHaveAttribute('aria-current', 'page')
   await expect(progressButton).not.toHaveAttribute('aria-current', 'page')
 })
+
+test('keyboard correction and full-passage completion work before the deadline', async ({ page }) => {
+  await page.goto('/')
+  const difficulty = page.getByRole('combobox', { name: 'Difficulty' })
+  const duration = page.getByRole('combobox', { name: 'Duration' })
+  await difficulty.selectOption('easy')
+  await duration.selectOption('60')
+  const passage = await page.locator('#practice-passage').textContent()
+  const input = page.getByRole('textbox', { name: 'Type the passage' })
+  const wrong = passage[0] === 'x' ? 'y' : 'x'
+
+  await input.pressSequentially(wrong)
+  await expect(difficulty).toBeDisabled()
+  await expect(duration).toBeDisabled()
+  await expect(page.locator('[data-character="incorrect"]')).toHaveCount(1)
+  await input.press('Backspace')
+  await input.pressSequentially(passage)
+
+  await expect(page.getByRole('status')).toContainText('Test complete')
+  await expect(input).toHaveValue(passage)
+  await expect(input).not.toBeEditable()
+  await expect(page.getByText('100.0%', { exact: true })).toBeVisible()
+  const elapsed = await page.getByText('Elapsed time', { exact: true }).locator('..').locator('dd').textContent()
+  expect(Number.parseFloat(elapsed)).toBeLessThan(60)
+})
