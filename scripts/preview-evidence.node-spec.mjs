@@ -1,76 +1,56 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
-import { passingCounts, previewUrl } from './preview-evidence.mjs'
+import { fileURLToPath } from 'node:url'
+import { passingCounts } from './preview-evidence.mjs'
 
-const request = { pullNumber: 7, sha: 'a'.repeat(40), siteName: 'typing-race' }
-const origin = 'https://abc123--typing-race.netlify.app'
-const deploy = {
-  id: 'abc123',
-  state: 'ready',
-  context: 'deploy-preview',
-  review_id: 7,
-  commit_ref: request.sha,
-  deploy_ssl_url: `${origin}/`,
+const counts = { total: 3, passed: 3, failed: 0, skipped: 0, timedOut: 0 }
+
+test('accepts exactly three passes and returns only counts', () => {
+  const summary = { ...counts, runs: [{ details: 'omitted' }], extra: 'omitted' }
+  assert.deepEqual(passingCounts(JSON.stringify(summary)), counts)
+})
+
+for (const [name, summary] of Object.entries({
+  partial: { ...counts, total: 2, passed: 2 },
+  failed: { ...counts, passed: 2, failed: 1 },
+  skipped: { ...counts, passed: 2, skipped: 1 },
+  'timed out': { ...counts, passed: 2, timedOut: 1 },
+  'missing a count': { ...counts, timedOut: undefined },
+  'string count': { ...counts, passed: '3' },
+  'fractional count': { ...counts, passed: 2.5 },
+  'zero evidence': { ...counts, total: 0, passed: 0 },
+  'extra case': { ...counts, total: 4, passed: 4 },
+  'empty object': {},
+  'wrong JSON type': [],
+})) {
+  test(`rejects ${name}`, () => {
+    assert.throws(() => passingCounts(JSON.stringify(summary)))
+  })
 }
 
-test('selects a ready deploy preview for the exact pull request and head', () => {
-  assert.equal(previewUrl([{ ...deploy, commit_ref: 'b'.repeat(40) }, deploy], request), origin)
+test('rejects missing or malformed JSON evidence', () => {
+  assert.throws(() => passingCounts(''))
+  assert.throws(() => passingCounts('{"total":'))
 })
 
-test('rejects missing, unready, unrelated, and production deploys', () => {
-  assert.throws(() => previewUrl([], request))
-  for (const change of [
-    { state: 'building' },
-    { review_id: 8 },
-    { commit_ref: 'b'.repeat(40) },
-    { context: 'production' },
-    { context: 'branch-deploy' },
-    { deploy_ssl_url: undefined, ssl_url: origin },
-    { id: '../abc123' },
-  ]) {
-    assert.throws(() => previewUrl([{ ...deploy, ...change }], request))
-  }
-})
+test('CLI writes only passing counts and leaves no artifact for missing evidence', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'typing-race-evidence-'))
+  const script = fileURLToPath(new URL('./preview-evidence.mjs', import.meta.url))
+  const summary = join(directory, 'summary.json')
+  const artifact = join(directory, 'artifact.json')
+  const verify = () => spawnSync(process.execPath, [script, 'verify-results', summary, artifact])
 
-test('rejects mutable, noncanonical, or unrelated targets', () => {
-  for (const url of [
-    'https://deploy-preview-7--typing-race.netlify.app',
-    'https://typing-race.netlify.app',
-    'https://abc123--other-site.netlify.app',
-    origin.replace('https:', 'http:'),
-    origin.replace('https://', 'https://user:pass@'),
-    `${origin}:443`,
-    `${origin}/path`,
-    `${origin}/?`,
-    `${origin}/#`,
-    `${origin}.example.org`,
-  ]) {
-    assert.throws(() => previewUrl([{ ...deploy, deploy_ssl_url: url }], request))
-  }
-})
-
-const passing = 'passed=3\ntotal=3\nskipped=0\nfailed=0\ntimedOut=0\n'
-
-test('allows positive all-pass counts and returns only safe fields', () => {
-  assert.deepEqual(passingCounts(`${passing}details=omitted\r\n`), {
-    passed: 3, total: 3, skipped: 0, failed: 0, timedOut: 0,
-  })
-})
-
-test('fails closed on absent, invalid, duplicate, or nonpassing counts', () => {
-  for (const output of [
-    '',
-    passing.replace('passed=3', 'passed=2'),
-    passing.replaceAll('=3', '=0'),
-    passing.replace('skipped=0', 'skipped=1'),
-    passing.replace('failed=0', 'failed=1'),
-    passing.replace('timedOut=0', 'timedOut=1'),
-    passing.replace('timedOut=0', ''),
-    passing.replace('passed=3', 'passed=3.0'),
-    passing.replace('total=3', 'total=9007199254740992'),
-    `${passing}passed=3\n`,
-    `${passing}details<<EOF\nsecret\nEOF\n`,
-  ]) {
-    assert.throws(() => passingCounts(output))
+  try {
+    assert.equal(verify().status, 1)
+    await assert.rejects(readFile(artifact), { code: 'ENOENT' })
+    await writeFile(summary, JSON.stringify({ ...counts, internal: 'not uploaded' }))
+    assert.equal(verify().status, 0)
+    assert.deepEqual(JSON.parse(await readFile(artifact, 'utf8')), counts)
+  } finally {
+    await rm(directory, { recursive: true, force: true })
   }
 })

@@ -1,27 +1,29 @@
 # Issue 1 CI pilot
 
-The ordinary **Issue 1 local CI** check installs locked dependencies on Node 22 and runs typechecking, application tests, Node evidence tests, and the production build. Netlify builds with `npm run build` and publishes `dist`.
+The ordinary **Issue 1 local CI** check installs locked dependencies on Node 22 and runs typechecking, application tests, Node evidence tests, and the production build. Netlify builds with `npm run build` and publishes `dist` for human previews.
 
-The **Issue 1 TestSprite preview** check is limited to an open, non-draft pull request from the same repository's `keyboard-practice` branch into `main`, with a human author, a human-triggered event, and the `testsprite-pilot` label. It depends on local CI and waits for approval in the `testsprite-preview` GitHub Environment. It rechecks current PR eligibility and the event's exact head SHA after approval. The reviewer must inspect that SHA, including the workflow, scripts, and app code that will execute.
+The **Issue 1 TestSprite preview** check is limited to an open, non-draft pull request from the same repository's `keyboard-practice` branch into `main`, with a human author, a human-triggered event, and the `testsprite-pilot` label. It depends on local CI and waits for approval in the `testsprite-preview` GitHub Environment. After approval, the job uses the GitHub PR API to confirm current eligibility and match the event's exact head SHA. It checks out that SHA, verifies the checkout hash, then installs dependencies and builds in separate steps without the TestSprite key.
 
 ## Before enabling the pilot
 
-1. Confirm that the `testsprite-preview` GitHub Environment exists and actually enforces a required human reviewer. Enable prevention of self-review and disable administrator bypass. Verify these protections before adding any secrets or applying `testsprite-pilot`. Keep the preview job disabled until the stated protections are available.
-2. Set environment variables `NETLIFY_SITE_ID`, `NETLIFY_SITE_NAME`, and `TESTSPRITE_PROJECT_ID` in the GitHub Environment. Add only environment-scoped secrets `NETLIFY_READ_TOKEN` (read-only access for deploy lookup) and `TESTSPRITE_API_KEY`. The credentials go to separate steps.
-3. Create the proposed cases in a separately authorized step. Review and publish those cases separately in the designated TestSprite project and default environment. Confirm how the published cases match the `issue-1` CI filter before approving a run. TestSprite credit use is unknown.
-4. Obtain separate human approval to run the preview test. Apply the opt-in label and have the designated reviewer approve the run for the reviewed commit after its Netlify deploy preview is ready. The lookup requires the exact PR number, commit, and deploy-preview context and accepts only the immutable HTTPS URL for the configured site and deploy ID. If publication is still pending when the job checks, the job fails. Rerun after the correct deploy is ready, using the same review gate.
-5. Verify the actual GitHub check and marker wiring on the real deployment before making any check required. Record the observed check name, the TestSprite filter match, and the outcomes for eligible, ineligible, skipped, passed, and failed runs. The **Issue 1 acceptance gate** evaluates even when the preview job is skipped and explicitly fails unless it succeeded on the pilot PR. On other PRs it requires ordinary local CI only. Require the acceptance gate rather than the conditionally skipped preview job when configuring the pilot check. Do not treat that pilot-only rule as coverage for later issues. Merging requires a separate human decision.
+1. Confirm that the `testsprite-preview` GitHub Environment enforces a required human reviewer. Enable prevention of self-review and disable administrator bypass. Verify these protections before adding secrets or applying `testsprite-pilot`.
+2. Add `TESTSPRITE_API_KEY` as an environment-scoped secret for the designated TestSprite project. Only the CLI run step receives this key. The job needs no Netlify credentials or TestSprite project ID variable.
+3. Keep case creation, case review and publication, and execution separately authorized. Confirm that the three approved IDs identify the published guest cases in the designated project and default environment. TestSprite credit use and cost are unknown.
+4. Obtain separate human approval to run the three cases, including the CLI-managed tunnel to the runner's loopback server. Apply the opt-in label and have the designated environment reviewer inspect and approve the exact commit, including the workflow, scripts, dependencies, and app code that will execute. The runner serves only the built `dist` directory with Python's HTTP server on `127.0.0.1:5173`. The CLI's `--local 5173 --local-host 127.0.0.1` options scope its tunnel target to that server for the approved run. The workflow bounds readiness checks and stops the server when the run ends.
+5. Separately authorize and verify any required-check configuration before enforcing it. Record the actual check name and outcomes for eligible, ineligible, skipped, passed, and failed runs. The **Issue 1 acceptance gate** evaluates even when the preview job is skipped and fails unless both checks succeed on the pilot PR. On other PRs it requires ordinary local CI only. Configure the acceptance gate as the required check for the pilot. Later issues and merging each require separate approval.
 
-## Proposed guest cases
+## Approved guest cases
 
-- Navigate between Test and Progress by keyboard and verify visible focus, activation, and the current view.
-- Choose a theme, reload, and verify the chosen appearance persists.
-- Check the shell at desktop and mobile widths, including access to navigation and theme controls without clipping.
+| Case | TestSprite ID |
+| --- | --- |
+| Navigate between Test and Progress by keyboard and verify visible focus, activation, and the current view | `bd46ef89-28bd-4882-bef9-11f73d6ef5a1` |
+| Choose a theme, reload, and verify the chosen appearance persists | `57f04a42-fc55-4928-8ef0-3b587ff1b88d` |
+| Check desktop and mobile layouts for accessible navigation and theme controls without clipping | `2b8b23c0-9e20-48e1-a36d-68e6b18ec1c7` |
 
-Use guest-only flows with no authentication or production data. Successful CI evidence consists of positive, equal passed and total counts, with zero skipped, failed, and timed-out tests, plus a CLI summary. The uploaded artifact contains only the validated counts. The raw CLI summary stays on the runner.
-
-The case marker and required-check wiring are pending verification against a real deployment. This local pilot implementation created and published no TestSprite cases, used no external credentials, and performed no end-to-end verification.
+These cases cover guest flows without authentication or production data. The pinned `@testsprite/testsprite-cli@0.16.0` runs only the three IDs and waits for results. The gate requires a successful CLI exit and a JSON summary with integer counts of three total, three passed, and zero failed, skipped, or timed-out cases. The artifact contains only those counts. The raw summary, CLI log, and npm cache are kept in a temporary runner directory and removed after the step.
 
 ## Local checks
 
-Run `npm run typecheck`, `npm test`, `node --test scripts/preview-evidence.node-spec.mjs`, and `npm run build`. The `.node-spec.mjs` suffix keeps the standalone Node suite out of Vitest's file discovery.
+Run `npm ci`, `npm run typecheck`, `npm test`, `node --test scripts/preview-evidence.node-spec.mjs`, and `npm run build`. The standalone Node tests use summary fixtures and require no TestSprite credentials or network access. The `.node-spec.mjs` suffix keeps them out of Vitest's file discovery. To inspect the built app locally, run `python3 -m http.server 5173 --bind 127.0.0.1 --directory dist`, open `http://127.0.0.1:5173`, and stop the server with Ctrl+C.
+
+No end-to-end TestSprite run was performed for this edit. Live tunnel behavior and the GitHub check wiring remain unverified.
