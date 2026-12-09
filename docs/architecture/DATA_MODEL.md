@@ -18,13 +18,11 @@
 | `correct_chars` | integer | Correct committed characters |
 | `incorrect_chars` | integer | Incorrect committed characters |
 | `passage_id` | text | Identifier of bundled passage |
-| `pace_samples` | JSONB (optional) | Small bounded sequence of elapsed-time/WPM samples for pacing insight |
-| `missed_keys` | JSONB (optional) | Aggregated key counts only; never raw input text |
 
-Constrain values in Postgres (allowed duration/difficulty, nonnegative counts and scores, accuracy range, bounded sample count). Add an index for `(user_id, created_at desc)` to support personal history. Keep sample payloads small; a short interval or fixed number of buckets is sufficient for the chart.
+Constrain values in Postgres (allowed duration/difficulty, nonnegative counts and scores, accuracy range, bounded sample count). Add an index for `(user_id, created_at desc)` to support personal history. Pacing and missed keys are derived in memory and the private schema stores aggregate results only.
 
 ## Validation and authority
-Validate in the client for a clear user experience and enforce essential integrity constraints in Postgres. The owner is derived from the authenticated session, not trusted from writable metadata. Score values are appropriate for personal progress, not fraud-proof competition results. The client can tamper with score submissions; a future leaderboard requires server-side validation and abuse controls.
+Validate in the client for a clear user experience and enforce essential integrity constraints in Postgres. The owner is derived from the authenticated session, not trusted from writable metadata. Score values are appropriate for personal progress, not fraud-proof competition results. The ranked path uses its own server validation and tables.
 
 ## RLS intent
 ```sql
@@ -46,6 +44,9 @@ Read a bounded page of the current user's rows ordered by `created_at` descendin
 
 ## Email and identity
 Supabase Auth owns identity and its user records. Google is the only supported auth provider. The app does not copy email into test result rows.
+
+## Leaderboard tables
+`ranked_profiles` holds opt-in aliases, `ranked_tokens` holds short-lived attempt bindings, and `ranked_entries` holds recomputed scores and visibility state. `ranked_reports` has a unique pair of entry and reporter IDs. `ranked_moderators` controls staff actions, and `ranked_audit` records them. The invoker view projects only public score columns from visible rows. See [Issue #6 leaderboard](LEADERBOARD.md) for the public fields and write paths.
 
 ## Retention and deletion
 MVP exposes no account deletion UI. Before launch, decide whether users need result deletion/account deletion and document retention behavior. Do not promise deletion until Auth and Postgres deletion paths are implemented.

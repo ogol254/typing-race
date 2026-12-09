@@ -27,31 +27,37 @@ async function expectHeaderLayout(page, viewport, controls) {
   }
 }
 
-test('Test and Progress fit the viewport and remain navigable', async ({ page, viewport }) => {
+test('Test, Progress, and Leaderboard fit the viewport and remain navigable', async ({ page, viewport }) => {
   await page.goto('/')
 
   const header = page.getByRole('banner')
   const navigation = header.getByRole('navigation', { name: 'Practice' })
   const testButton = navigation.getByRole('button', { name: 'Test', exact: true })
   const progressButton = navigation.getByRole('button', { name: 'Progress', exact: true })
-  const themeSelect = header.getByRole('combobox', { name: 'Theme', exact: true })
-  const controls = [['Test', testButton], ['Progress', progressButton], ['Theme', themeSelect]]
+  const leaderboardButton = navigation.getByRole('button', { name: 'Leaderboard', exact: true })
+  const appearance = header.getByLabel('Appearance, System', { exact: true })
+  const controls = [['Test', testButton], ['Progress', progressButton], ['Leaderboard', leaderboardButton], ['Appearance', appearance]]
 
-  const testMain = page.getByRole('main', { name: 'Test', exact: true })
-  await expect(testMain.getByRole('heading', { name: 'Typing practice' })).toBeVisible()
+  const testMain = page.getByRole('main', { name: 'Find your flow.', exact: true })
+  await expect(testMain.getByRole('heading', { name: 'Find your flow.' })).toBeVisible()
   await expect(testButton).toHaveAttribute('aria-current', 'page')
   await expect(progressButton).not.toHaveAttribute('aria-current', 'page')
   await expectHeaderLayout(page, viewport, controls)
 
   await progressButton.click()
-  const progressMain = page.getByRole('main', { name: 'Progress', exact: true })
-  await expect(progressMain.getByRole('heading', { name: 'Result history' })).toBeVisible()
+  const progressMain = page.getByRole('main', { name: 'Every race is a step forward.', exact: true })
+  await expect(progressMain.getByRole('heading', { name: 'Your best is still ahead.' })).toBeVisible()
   await expect(progressButton).toHaveAttribute('aria-current', 'page')
   await expect(testButton).not.toHaveAttribute('aria-current', 'page')
   await expectHeaderLayout(page, viewport, controls)
 
+  await leaderboardButton.click()
+  await expect(page.getByRole('region', { name: 'Global leaderboard' })).toBeVisible()
+  await expect(leaderboardButton).toHaveAttribute('aria-current', 'page')
+  await expectHeaderLayout(page, viewport, controls)
+
   await testButton.click()
-  await expect(testMain.getByRole('heading', { name: 'Typing practice' })).toBeVisible()
+  await expect(testMain.getByRole('heading', { name: 'Find your flow.' })).toBeVisible()
   await expect(testButton).toHaveAttribute('aria-current', 'page')
   await expect(progressButton).not.toHaveAttribute('aria-current', 'page')
 })

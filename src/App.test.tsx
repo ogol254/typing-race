@@ -20,7 +20,7 @@ it('opens Test and lets keyboard users visit the empty Progress view and return'
   const test = within(nav).getByRole('button', { name: 'Test' })
   const progress = within(nav).getByRole('button', { name: 'Progress' })
   expect(screen.getByRole('banner')).toBeInTheDocument()
-  expect(within(screen.getByRole('main')).getByRole('heading', { level: 1, name: 'Test' })).toBeVisible()
+  expect(within(screen.getByRole('main')).getByRole('heading', { level: 1, name: 'Find your flow.' })).toBeVisible()
   expect(screen.getByRole('heading', { name: 'Typing practice' })).toBeVisible()
   expect(test).toHaveAttribute('aria-current', 'page')
 
@@ -32,29 +32,22 @@ it('opens Test and lets keyboard users visit the empty Progress view and return'
   await user.keyboard('{Enter}')
   expect(progress).toHaveAttribute('aria-current', 'page')
   expect(test).not.toHaveAttribute('aria-current')
-  expect(screen.getByRole('heading', { level: 1, name: 'Progress' })).toHaveFocus()
+  expect(screen.getByRole('heading', { level: 1, name: 'Every race is a step forward.' })).toHaveFocus()
   expect(screen.getByText(/No saved results are available yet/)).toBeVisible()
   await user.tab()
   expect(screen.getByRole('button', { name: 'Back to Test' })).toHaveFocus()
   await user.keyboard('{Enter}')
-  expect(screen.getByRole('heading', { level: 1, name: 'Test' })).toHaveFocus()
+  expect(screen.getByRole('heading', { level: 1, name: 'Find your flow.' })).toHaveFocus()
 })
 
-it('offers a labeled native theme selector', async () => {
+it('opens the appearance menu and applies a keyboard-selected theme', async () => {
   const user = renderShell()
-  const select = screen.getByRole('combobox', { name: 'Theme' })
-  expect(within(select).getAllByRole('option').map((option) => option.textContent)).toEqual([
-    'System', 'Light', 'Dark',
-  ])
-  expect(select).toHaveValue('system')
-  await user.tab()
-  await user.tab()
-  await user.tab()
-  await user.tab()
-  await user.tab()
-  expect(select).toHaveFocus()
-  await user.selectOptions(select, 'dark')
+  const appearance = screen.getByLabelText('Appearance, System')
+  await user.click(appearance)
+  expect(screen.getByRole('button', { name: 'System' })).toHaveAttribute('aria-pressed', 'true')
+  await user.click(screen.getByRole('button', { name: 'Dark' }))
   expect(document.documentElement.dataset.theme).toBe('dark')
+  expect(screen.getByLabelText('Appearance, Dark')).toHaveFocus()
 })
 
 it('keeps typing available when Google sign-in is unconfigured', async () => {

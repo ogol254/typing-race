@@ -4,9 +4,7 @@ const deletionTypes = new Set([
   'deleteByCut', 'deleteContent',
 ])
 
-export function acceptsEdit(previous: string, next: string, inputType: string, data?: string | null): boolean {
-  if (previous === next) return false
-
+export function editSpan(previous: string, next: string) {
   // Trim the unchanged prefix and suffix to isolate a native selection edit.
   let start = 0
   while (start < previous.length && start < next.length && previous[start] === next[start]) start++
@@ -17,7 +15,12 @@ export function acceptsEdit(previous: string, next: string, inputType: string, d
     newEnd--
   }
 
-  const inserted = next.slice(start, newEnd)
+  return { start, inserted: next.slice(start, newEnd) }
+}
+
+export function acceptsEdit(previous: string, next: string, inputType: string, data?: string | null): boolean {
+  if (previous === next) return false
+  const { inserted } = editSpan(previous, next)
   if (deletionTypes.has(inputType) || !inputType && !inserted) return inserted === ''
   if (inputType && inputType !== 'insertText') return false
   return /^[ -~]$/.test(data ?? inserted) && inserted.length <= 1

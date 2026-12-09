@@ -1,7 +1,7 @@
 import { ThemeSelect } from './ThemeSelect'
 import type { Account } from '../data/supabase'
 
-const views = { test: 'Test', progress: 'Progress' } as const
+const views = { test: 'Test', progress: 'Progress', leaderboard: 'Leaderboard' } as const
 export type View = keyof typeof views
 
 type Props = {
@@ -16,7 +16,7 @@ export function AppHeader({ view, onNavigate, account, onSignIn, onSignOut }: Pr
   return (
     <header className="app-header">
       <div className="header-inner">
-        <span className="brand">Typing Race</span>
+        <span className="brand"><span className="visually-hidden">Typing Race</span><span aria-hidden="true">typingrace</span></span>
         <nav aria-label="Practice">
           {(Object.keys(views) as View[]).map((destination) => (
             <button type="button" key={destination} aria-current={view === destination ? 'page' : undefined}

@@ -1,25 +1,17 @@
 # UX and visual design direction
 
-## Reference screenshots
-The provided TypeRacer screenshots establish the visual and interaction reference:
+## Approved Pen frames
 
-- A dark navy page with a compact fixed-feeling top bar, lavender/purple primary actions, rounded blue-gray panels, and high-contrast monospace typing text.
-- A centered test card with difficulty control, a large passage area, and compact TIME, WPM, and ACCURACY readouts aligned above it.
-- Correct text is bright teal/green; upcoming text is muted blue-gray; the active caret is visually clear. Errors must receive a distinct treatment.
-- A result includes a clear **Try Again** action and a secondary sign-in action for submitting/saving a run.
-- Below the test, a pacing chart shows WPM over time, followed by a Most Missed Keys summary. A Global Leaderboard table follows with difficulty/device filters.
-- The idle reference shows the same readable passage with timer at zero and clear start affordance/caret.
-- The top bar includes branding, Google sign-in, theme/settings/help affordances, and a support action.
+| Screen | Dark | Light |
+|---|---|---|
+| Desktop test | Dp5ny | S5TfT1 |
+| Active test | GK9kw | C5wHp |
+| Result insights | BfhUH | LbFON |
+| Desktop progress | s8Fo3Z | WKmOM |
+| Mobile test | Hnf8s | hxXr1 |
+| Leaderboard | tUPtq | SbfNM |
 
-These are design cues, not a pixel-perfect reproduction requirement. The initial MVP prioritizes a calm, focused test and personal history. The global leaderboard is a later phase (see PRD); do not add a public leaderboard or user support/payment workflow to MVP merely because those appear in the reference.
-
-## Information architecture
-- **Test:** brand/navigation, account and theme controls, difficulty and duration choices, passage, typing input, live time/WPM/accuracy.
-- **Result:** net WPM as the main score, accuracy/time and character counts, pacing chart, missed-key summary, retry action, and guest/saved state.
-- **Progress:** personal summary cards, trend of recent net WPM, accessible session list, empty state, and start-test action.
-- **Future community:** a global leaderboard may be added after privacy, ranking, moderation, and abuse protections are designed.
-
-Keep navigation to Test and Progress for MVP. On small screens, simplify the header and prioritize passage/input.
+Appearance options are in yA8Xf. The checked-in `design.pen` is the source for Issue #6's green/charcoal and green/white palettes, layout, and visual hierarchy. Use native controls where they preserve the established keyboard and mobile behavior. Leaderboard sample rows and Custom difficulty are reference-only. The live table uses real public data and can scroll inside its own region on phones.
 
 ## Screen behavior
 ### Ready state
@@ -31,15 +23,15 @@ Use a comfortable monospace face for passage and input. Keep the passage centere
 ### Result state
 Make net WPM the visual anchor. Put accuracy and elapsed time nearby. Show gross WPM and correct/incorrect character counts as supporting detail. On completion, move focus from the typing field to the result heading so the next Tab reaches **Try again**. Leave focus in place if the visitor has moved to another control. Keep the final input read-only and lock the settings until retry. Retry loads a fresh passage at the same difficulty and duration and returns focus to the editable typing field.
 
-The guest result screen explains that the current run was not saved and offers Google sign-in to retain it. Keep the current result visible while sign-in completes; if the account becomes available, offer an explicit save action with retry. The screen shows final metrics and explains that pacing and missed-key data are currently unavailable. Add the compact pacing chart and most-missed-keys list with accessible text equivalents once the engine captures those data.
+The guest result screen explains that the current run was not saved and offers Google sign-in to retain it. Keep the current result visible while sign-in completes; if the account becomes available, offer an explicit save action with retry. The result shows five-second pacing intervals (and a shorter final interval when needed) and the most frequently missed expected keys. A run restored from session storage has aggregate scores only. Ranked publication is a separate explicit action.
 
 ### Progress state
 Show total tests, personal best and average net WPM, latest accuracy, a chronological trend, and a readable list of sessions. The chart must have a text/list equivalent. Include loading, recoverable error, and honest empty states for new accounts.
 
 ## Visual tokens and layout
-- **Surfaces:** deep navy page background; slightly lighter blue-gray header and card surfaces; darker inset typing panel. Light mode uses equivalent semantic surface layers.
-- **Text:** bright neutral primary text, subdued blue-gray secondary text, high-contrast timer and score numerals.
-- **Accent:** lavender/purple for primary action and active metric; teal/green for correct input; amber or coral for incorrect input and warnings.
+- **Surfaces:** charcoal page and green-gray inset panels in dark mode, white cards on a pale green canvas in light mode.
+- **Text:** bright neutral primary text, subdued green-gray secondary text, high-contrast timer and score numerals.
+- **Accent:** lime on dark surfaces and forest green on light surfaces for primary actions and metrics, green for correct input, and red with an underline for incorrect input.
 - **Shape:** modest rounded corners and thin low-contrast borders; keep panels visually grouped without heavy shadows.
 - **Type:** clean sans-serif UI labels and a highly legible monospace passage/input face. Use tabular numerals for time and score where supported.
 - **Density:** compact top controls and stats, generous passage line-height and padding. Do not let analytics crowd the active test.

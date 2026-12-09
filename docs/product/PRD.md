@@ -17,7 +17,7 @@ People who want to improve typing speed need a quick practice loop and a credibl
 5. Provide comfortable light and dark appearances across screen sizes.
 
 ## MVP scope and later phase
-MVP includes solo timed tests, difficulty and duration selection, result insights (pacing and missed keys), private saved history, Google-only sign-in through Supabase Auth, and light/dark/system themes. Public leaderboards, multiplayer racing, friends/following, custom passage authoring, lessons, gamification, billing, mobile-native apps, and AI-generated content are later-phase or excluded work. The inspiration screenshots show a global leaderboard; defer it until public score privacy, ranking validation, and moderation are designed.
+MVP includes solo timed tests, difficulty and duration selection, result insights (pacing and missed keys), private saved history, Google-only sign-in through Supabase Auth, and light/dark/system themes. Issue #6 adds an opt-in global leaderboard with Google-authenticated submissions, separate from private history. Multiplayer racing, friends/following, custom passage authoring, lessons, gamification, billing, mobile-native apps, and AI-generated content are later-phase or excluded work.
 
 ## Users and primary journey
 A casual learner arrives, chooses a duration, starts typing a displayed passage, finishes or reaches the time limit, reviews the result, then retries or signs in to retain it. A returning signed-in learner opens progress and compares recent sessions.
@@ -45,13 +45,13 @@ A casual learner arrives, chooses a duration, starts typing a displayed passage,
 - No user can read or write another user's result records.
 
 ## Core use cases
-Detailed actors, flows, alternate paths, and postconditions are specified in [`USE_CASES.md`](USE_CASES.md). MVP must support UC-01 through UC-05. UC-06 captures the deferred leaderboard.
+Detailed actors, flows, alternate paths, and postconditions are specified in [`USE_CASES.md`](USE_CASES.md). MVP supports UC-01 through UC-06.
 
 ## MVP release criteria
 The acceptance criteria in `REQUIREMENTS.md` are met; keyboard-only test completion works; theme choice survives reload; auth and data errors have visible recovery paths; and deployment configuration documents Netlify and Supabase setup. Product owner should review scoring conventions before release.
 
 ## Assumptions and open decisions
-- User-provided TypeRacer screenshots are the visual inspiration documented in `docs/design/UX.md`: dark navy surfaces, purple primary action, compact metrics, teal correct text, pacing chart, missed-key insight, and a leaderboard example. They guide direction without requiring pixel recreation.
+- The owner-approved Pen inventory in `design.pen` defines the visual direction for Issue #6. See [UX and visual design](../design/UX.md).
 - Initial prompt passages are bundled, curated text; no backend prompt service is needed.
 - Netlify serves the frontend. Supabase provides Auth and Postgres; only publishable client configuration belongs in browser code.
 - Confirm locale and passage language before adding additional languages; MVP uses English passages.

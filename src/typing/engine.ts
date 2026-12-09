@@ -1,6 +1,6 @@
-import type { Difficulty, Passage } from './passages'
-import { score } from './scoring'
-import type { Score } from './scoring'
+import type { Difficulty, Passage } from './passages.ts'
+import { score } from './scoring.ts'
+import type { Score } from './scoring.ts'
 
 export const durations = [15, 30, 60] as const
 export type Duration = typeof durations[number]
