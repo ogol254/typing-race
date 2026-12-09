@@ -57,20 +57,12 @@ button:not(:disabled):hover { border-color: var(--color-focus); }
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
-  font-size: 1.2rem;
-  font-weight: 800;
+  font-size: 1rem;
+  font-weight: 600;
   letter-spacing: -0.04em;
 }
 
-.brand::before {
-  content: '';
-  inline-size: 1.875rem;
-  block-size: 1.875rem;
-  border-radius: 0.5rem;
-  background:
-    linear-gradient(135deg, transparent 40%, var(--color-on-accent) 40% 57%, transparent 57%) center / 45% 45% no-repeat,
-    var(--color-accent);
-}
+.app-icon { display: inline-block; flex: 0 0 auto; vertical-align: middle; }
 
 nav, .account-actions, .test-actions, .pagination, .practice-footer {
   display: flex;
@@ -79,8 +71,18 @@ nav, .account-actions, .test-actions, .pagination, .practice-footer {
   gap: 0.5rem;
 }
 
-nav button { padding-inline: 0.875rem; border-color: transparent; background: transparent; color: var(--color-muted); }
-nav button[aria-current='page'] { background: var(--color-inset); color: var(--color-accent); font-weight: 700; }
+nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.875rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+nav button[aria-current='page'] { background: var(--color-inset); color: var(--color-accent); font-weight: 600; }
 .account-actions { margin-inline-start: auto; color: var(--color-muted); overflow-wrap: anywhere; }
 .theme-select { position: relative; }
 
@@ -92,6 +94,8 @@ nav button[aria-current='page'] { background: var(--color-inset); color: var(--c
   border: 1px solid var(--color-control-border);
   border-radius: 0.5rem;
   list-style: none;
+  font-size: 0.8125rem;
+  font-weight: 400;
 }
 
 .theme-select summary::-webkit-details-marker { display: none; }
@@ -109,9 +113,17 @@ nav button[aria-current='page'] { background: var(--color-inset); color: var(--c
   box-shadow: 0 0.75rem 2rem #0003;
 }
 
-.appearance-options button { text-align: start; border-color: transparent; background: transparent; }
-.appearance-options button[aria-pressed='true'] { color: var(--color-accent); background: var(--color-inset); font-weight: 700; }
-.appearance-options button[aria-pressed='true']::after { content: '✓'; float: inline-end; }
+.appearance-options button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: start;
+  border-color: transparent;
+  background: transparent;
+  font-size: 0.875rem;
+}
+.appearance-options button[aria-pressed='true'] { color: var(--color-accent); background: var(--color-inset); font-weight: 600; }
+.selected-icon { margin-inline-start: auto; }
 
 main {
   max-inline-size: 90rem;
@@ -121,7 +133,18 @@ main {
 
 .page-intro { margin-block-end: clamp(1.25rem, 3vw, 2rem); }
 .page-intro p { margin-block-start: 0.5rem; color: var(--color-muted); }
-h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.08; letter-spacing: -0.055em; text-wrap: balance; }
+h1 {
+  font-family: 'Space Grotesk Variable', 'Geist Variable', sans-serif;
+  font-size: clamp(2rem, 3.35vw, 3rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.page-intro h1[data-view='progress'], .page-intro h1[data-view='leaderboard'] {
+  font-size: clamp(2rem, 3vw, 2.625rem);
+}
+.page-intro p { font-size: 1rem; font-weight: 400; }
 
 .view-state, .test-result, .insight-panel {
   padding: clamp(1rem, 3vw, 2rem);
@@ -132,8 +155,13 @@ h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.08; letter-spacing: -0
 }
 
 .view-state p, .insight-panel p { color: var(--color-muted); }
-.view-state h2 { font-size: clamp(1.15rem, 3vw, 1.5rem); }
-.action { background: var(--color-accent); color: var(--color-on-accent); border-color: transparent; font-weight: 700; }
+.view-state h2 {
+  font-family: 'Space Grotesk Variable', 'Geist Variable', sans-serif;
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.action { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; background: var(--color-accent); color: var(--color-on-accent); border-color: transparent; font-weight: 600; }
 .action:hover { text-decoration: underline; }
 .account-error, .progress-error { padding: 0.75rem 1.25rem; color: var(--color-error); }
 .account-error { max-inline-size: 90rem; margin-inline: auto; }
@@ -152,7 +180,7 @@ h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.08; letter-spacing: -0
   border-radius: 99rem;
   background: var(--color-inset);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .typing-test .test-state { color: var(--color-accent); }
 .test-controls, .test-metrics {
@@ -163,13 +191,14 @@ h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.08; letter-spacing: -0
   margin-block: 1rem;
 }
 
-.test-controls label { display: grid; gap: 0.25rem; color: var(--color-muted); font-weight: 650; }
+.test-controls label { display: grid; gap: 0.25rem; color: var(--color-muted); font-size: 0.8125rem; font-weight: 500; }
 .test-controls select { color: var(--color-text); }
-.test-metrics dt { color: var(--color-muted); font-size: 0.875rem; }
+.test-metrics dt { color: var(--color-muted); font-size: 0.75rem; font-weight: 400; }
+.test-result .test-metrics dt { font-size: 0.8125rem; }
 .test-metrics dd {
   margin: 0;
   font-size: clamp(1.3rem, 4vw, 2.4rem);
-  font-weight: 750;
+  font-weight: 500;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
@@ -190,8 +219,9 @@ h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.08; letter-spacing: -0
 .time-track::-moz-progress-bar { background: var(--color-accent); border-radius: 99rem; }
 
 .test-passage, .typing-test textarea {
-  font-family: 'Geist Mono', ui-monospace, monospace;
-  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-family: 'Geist Mono Variable', ui-monospace, monospace;
+  font-size: clamp(1rem, 1.6vw, 1.4375rem);
+  font-weight: 400;
   line-height: 1.75;
 }
 
@@ -207,21 +237,32 @@ h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.08; letter-spacing: -0
 }
 
 .test-passage [data-character='pending'] { color: var(--color-passage); }
-.test-passage [data-character='correct'] { color: var(--color-correct); font-weight: 700; }
+.test-passage [data-character='correct'] { color: var(--color-correct); font-weight: 400; }
 .test-passage [data-character='incorrect'] { color: var(--color-error); background: var(--color-error-bg); text-decoration: underline wavy; }
 .test-passage [data-next] { box-shadow: inset 2px 0 var(--color-accent); background: var(--color-inset); }
 .typing-legend { margin-block-start: 0.5rem; font-size: 0.875rem; }
 .typing-legend span { color: var(--color-error); text-decoration: underline wavy; }
-.typing-label { display: block; margin-block: 1.25rem 0.25rem; font-size: 0.8rem; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; }
+.typing-label { display: block; margin-block: 1.25rem 0.25rem; font-size: 0.625rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; }
 
-.typing-test textarea:not(.visually-hidden) { inline-size: 100%; margin-block: 0.5rem; resize: vertical; }
+.typing-test textarea:not(.visually-hidden) {
+  inline-size: 100%;
+  margin-block: 0.5rem;
+  resize: vertical;
+  font-size: 1.0625rem;
+}
 .typing-test textarea.visually-hidden { min-block-size: 1px; }
 .test-actions, .practice-footer { margin-block-start: 0.75rem; }
 .practice-footer { justify-content: space-between; margin-block-start: 1.5rem; padding-block-start: 1rem; border-block-start: 1px solid var(--color-border); }
-.practice-footer button { color: var(--color-accent); background: transparent; border-color: transparent; font-weight: 700; }
+.practice-footer button { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--color-accent); background: transparent; border-color: transparent; font-weight: 600; }
 
 .typing-test[data-phase='completed'] { gap: 1rem; padding: 0; border: 0; background: transparent; }
-.test-result h3 { font-size: clamp(1.5rem, 4vw, 2.5rem); letter-spacing: -0.04em; }
+.test-result h3 {
+  font-family: 'Space Grotesk Variable', 'Geist Variable', sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.test-result .test-metrics dd { font-size: clamp(2.5rem, 3.7vw, 3.25rem); font-weight: 500; }
 .test-result .test-metrics, .progress-summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
@@ -250,7 +291,10 @@ h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.08; letter-spacing: -0
 .history-empty { margin-block-start: 0.75rem; padding: clamp(1rem, 4vw, 3rem); }
 .progress-summary dd { margin: 0; font-size: 1.5rem; font-weight: 750; }
 .progress-summary dt { color: var(--color-muted); }
-.progress-view h3 { margin-block: 1rem 0.5rem; }
+.progress-view h2 { font-family: 'Space Grotesk Variable', 'Geist Variable', sans-serif; font-size: clamp(1.75rem, 2.5vw, 2rem); font-weight: 500; }
+.progress-view h3, .insight-panel h3 { margin-block: 1rem 0.5rem; font-family: 'Space Grotesk Variable', 'Geist Variable', sans-serif; font-size: 1.125rem; font-weight: 500; }
+.insight-panel h3 .app-icon { margin-inline-end: 0.4rem; }
+.history-empty > .app-icon { color: var(--color-accent); }
 .progress-trend ol { padding-inline-start: 1.25rem; }
 .trend-bars { display: flex; align-items: end; gap: 0.25rem; block-size: 5rem; background: var(--color-input); padding: 0.5rem; }
 .trend-bars span { flex: 1; min-block-size: 1px; background: var(--color-accent); border-radius: 0.125rem 0.125rem 0 0; }
@@ -262,6 +306,9 @@ h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.08; letter-spacing: -0
 .score-table { overflow: auto; border: 1px solid var(--color-border); border-radius: 0.75rem; }
 .score-table table { inline-size: 100%; border-collapse: collapse; text-align: start; }
 .score-table th, .score-table td { text-align: start; padding: 0.625rem 0.875rem; }
+.score-table th, .score-table td { font-size: 0.8125rem; font-weight: 400; }
+.score-table thead th { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.0375rem; }
+.score-table tbody th[scope='row'] { font-weight: 500; }
 .score-table thead { background: var(--color-input); color: var(--color-muted); }
 .score-table tbody tr + tr { border-block-start: 1px solid var(--color-border); }
 .score-table td:not(.score-details) { white-space: nowrap; font-variant-numeric: tabular-nums; }

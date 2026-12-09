@@ -50,6 +50,16 @@ it('opens the appearance menu and applies a keyboard-selected theme', async () =
   expect(screen.getByLabelText('Appearance, Dark')).toHaveFocus()
 })
 
+it('uses decorative Lucide icons while preserving accessible control names', () => {
+  renderShell()
+  const nav = screen.getByRole('navigation', { name: 'Practice' })
+  for (const name of ['Test', 'Progress', 'Leaderboard']) {
+    expect(within(nav).getByRole('button', { name }).querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+  }
+  expect(screen.getByRole('button', { name: 'Sign in with Google' }).querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+  expect(screen.getByLabelText('Appearance, System').querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+})
+
 it('keeps typing available when Google sign-in is unconfigured', async () => {
   const user = renderShell()
   await user.click(screen.getByRole('button', { name: 'Sign in with Google' }))

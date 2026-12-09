@@ -143,7 +143,7 @@ export function App() {
       {accountError && <p role="alert" className="account-error">{accountError}</p>}
       <main id="main-content" tabIndex={-1} aria-labelledby="view-title">
         <div className="page-intro">
-          <h1 id="view-title" ref={heading} tabIndex={-1}>{title}</h1>
+          <h1 id="view-title" data-view={view} ref={heading} tabIndex={-1}>{title}</h1>
           {subtitle && <p>{subtitle}</p>}
         </div>
         {view === 'test'

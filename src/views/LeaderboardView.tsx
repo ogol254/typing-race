@@ -5,6 +5,7 @@ import type { LeaderboardRow } from '../data/leaderboard'
 import type { Account } from '../data/supabase'
 import { difficulties } from '../typing/passages'
 import { formatAccuracy, formatWpm } from '../typing/scoring'
+import { AppIcon } from '../components/AppIcon'
 
 function PublicIdentity({ onChange }: { onChange: () => void }) {
   const [alias, setAlias] = useState('')
@@ -45,7 +46,7 @@ function PublicIdentity({ onChange }: { onChange: () => void }) {
     <h2>Leaderboard identity</h2>
     <p>Choose a public pseudonym. Your email and personal history stay private.</p>
     <label>Public name <input value={alias} onChange={event => setAlias(event.target.value)} minLength={3} maxLength={24} required /></label>
-    <button className="action" disabled={busy}>{current ? 'Update public name' : 'Opt in'}</button>
+    <button className="action" disabled={busy}><AppIcon name="save" />{current ? 'Update public name' : 'Opt in'}</button>
     {current && <button type="button" disabled={busy} onClick={() => void update(false)}>Opt out and hide scores</button>}
     {message && <p role="status">{message}</p>}
   </form>
@@ -113,11 +114,11 @@ export function LeaderboardView({ account, onSignIn }: { account: Account | null
         </table>
       </div>}
     {(page > 0 || (data?.length ?? 0) > pageSize) && <div className="pagination">
-      <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous page</button>
+      <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}><AppIcon name="chevronLeft" />Previous page</button>
       <span>Page {page + 1}</span>
-      <button type="button" disabled={!data || data.length <= pageSize} onClick={() => setPage(page + 1)}>Next page</button>
+      <button type="button" disabled={!data || data.length <= pageSize} onClick={() => setPage(page + 1)}>Next page<AppIcon name="chevronRight" /></button>
     </div>}
     {reportMessage && <p role="status">{reportMessage}</p>}
-    {account ? <PublicIdentity key={account.id} onChange={() => { setPage(0); setReload(value => value + 1) }} /> : <button className="action" type="button" onClick={onSignIn}>Sign in to join the leaderboard</button>}
+    {account ? <PublicIdentity key={account.id} onChange={() => { setPage(0); setReload(value => value + 1) }} /> : <button className="action" type="button" onClick={onSignIn}><AppIcon name="logIn" />Sign in to join the leaderboard</button>}
   </section>
 }

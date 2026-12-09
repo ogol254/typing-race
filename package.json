@@ -15,7 +15,11 @@
     "test:responsive": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/space-grotesk": "5.3.1",
     "@supabase/supabase-js": "2.100.0",
+    "lucide-react": "1.89.0",
     "react": "19.2.1",
     "react-dom": "19.2.1"
   },

@@ -15,6 +15,7 @@ import { leaderboardAction } from '../data/leaderboard'
 import { maxEvents } from '../typing/telemetry'
 import type { Edit } from '../typing/telemetry'
 import { ResultInsights } from './ResultInsights'
+import { AppIcon } from '../components/AppIcon'
 
 type TestViewProps = {
   account: Account | null
@@ -189,18 +190,18 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
             <div><dt>Correct characters</dt><dd>{result.correctChars}</dd></div>
             <div><dt>Incorrect characters</dt><dd>{result.incorrectChars}</dd></div>
           </dl>
-          <button type="button" className="action" disabled={rankBusy} onClick={retry}>Try again</button>
+          <button type="button" className="action" disabled={rankBusy} onClick={retry}><AppIcon name="rotateCcw" />Try again</button>
           {!ownedByAnotherAccount && (account
             ? <button type="button" className="action" onClick={saveCurrentResult}
                 disabled={saveMessage === 'Saving…' || saveMessage === 'Saved to your account.'}>
-                {saveMessage === 'Saved to your account.' ? 'Saved' : 'Save result'}
+                <AppIcon name={saveMessage === 'Saved to your account.' ? 'check' : 'save'} />{saveMessage === 'Saved to your account.' ? 'Saved' : 'Save result'}
               </button>
-            : <button type="button" className="action" onClick={onSignIn}>Sign in with Google to save</button>)}
+            : <button type="button" className="action" onClick={onSignIn}><AppIcon name="logIn" />Sign in with Google to save</button>)}
           <p>{saveMessage ?? (ownedByAnotherAccount ? 'This result belongs to a different account.'
             : account ? 'This result is ready to save.'
               : 'This guest result wasn’t saved. Sign-in is required to retain results.')}</p>
           {rankedToken && <button className="action" type="button" disabled={rankBusy || published}
-            onClick={() => void publishRanked()}>Publish ranked score</button>}
+            onClick={() => void publishRanked()}><AppIcon name="trophy" />Publish ranked score</button>}
         </section>
       )}
       {result && <ResultInsights passage={passage.text} edits={edits.current} elapsed={result.elapsedMs} />}
@@ -275,7 +276,7 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
         onDrop={event => event.preventDefault()}
       />
       {!result && (phase === 'running' || account) && <div className="test-actions">
-        {phase === 'running' && <button type="button" onClick={retry}>Restart</button>}
+        {phase === 'running' && <button type="button" onClick={retry}><AppIcon name="rotateCcw" />Restart</button>}
         {phase === 'ready' && account && !rankedToken &&
           <button type="button" disabled={rankBusy} onClick={() => void prepareRanked()}>Prepare ranked run</button>}
         {phase === 'ready' && rankedToken && <button type="button" onClick={resetRanked}>Practice instead</button>}
@@ -287,7 +288,7 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
       </p>
       {onProgress && <aside className="practice-footer">
         <p>{account ? 'Review your saved runs and personal bests.' : 'Sign in to save your results and track your progress.'}</p>
-        <button type="button" onClick={onProgress}>View progress <span aria-hidden="true">→</span></button>
+        <button type="button" onClick={onProgress}>View progress <AppIcon name="arrowRight" /></button>
       </aside>}
     </section>
   )

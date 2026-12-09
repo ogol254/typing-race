@@ -1,10 +1,12 @@
 import { useRef } from 'react'
 import { useTheme } from '../theme/ThemeProvider'
+import { AppIcon } from './AppIcon'
 
 const options = { light: 'Light', dark: 'Dark', system: 'System' } as const
+const optionIcons = { light: 'sun', dark: 'moon', system: 'monitor' } as const
 
 export function ThemeSelect() {
-  const { preference, setPreference } = useTheme()
+  const { preference, resolvedTheme, setPreference } = useTheme()
   const details = useRef<HTMLDetailsElement>(null)
   const trigger = useRef<HTMLElement>(null)
 
@@ -24,13 +26,13 @@ export function ThemeSelect() {
           close()
         }
       }}>
-      <summary ref={trigger} aria-label={`Appearance, ${options[preference]}`}><span className="visually-hidden">Appearance</span>{options[preference]} <span aria-hidden="true">⌄</span></summary>
+      <summary ref={trigger} aria-label={`Appearance, ${options[preference]}`}><AppIcon name={resolvedTheme === 'dark' ? 'moon' : 'sun'} /><AppIcon name="chevronDown" size={14} /></summary>
       <div className="appearance-options" role="group" aria-label="Appearance">
         {(Object.keys(options) as (keyof typeof options)[]).map(value => (
           <button key={value} type="button" aria-pressed={preference === value} onClick={() => {
             setPreference(value)
             close()
-          }}>{options[value]}</button>
+          }}><AppIcon name={optionIcons[value]} />{options[value]}{preference === value && <AppIcon className="selected-icon" name="check" />}</button>
         ))}
       </div>
     </details>

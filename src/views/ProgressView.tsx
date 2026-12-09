@@ -1,6 +1,7 @@
 import type { SavedResult } from '../data/results'
 import { selectProgress } from '../data/progress'
 import { formatAccuracy, formatWpm } from '../typing/scoring'
+import { AppIcon } from '../components/AppIcon'
 
 export function ProgressView({ results, loading, error, onRetry, onBackToTest, onSignIn }: {
   results: SavedResult[]
@@ -24,6 +25,7 @@ export function ProgressView({ results, loading, error, onRetry, onBackToTest, o
       )}
       {!loading && !error && summary.totalTests === 0 && (
         <div className="history-empty">
+          <AppIcon name="trophy" size={28} />
           <p>No saved results are available yet. Sign in and save a completed test to build your history.</p>
           <button type="button" className="action" onClick={onBackToTest}>Back to Test</button>
           {onSignIn && <button type="button" className="action" onClick={onSignIn}>Sign in with Google to save results</button>}
