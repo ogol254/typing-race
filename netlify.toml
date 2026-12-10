@@ -2,6 +2,6 @@
   command = "npm run build"
   publish = "dist"
 
-[context.production.environment]
+[build.environment]
   VITE_SUPABASE_URL = "https://pmrjeqlttylxibspmyoo.supabase.co"
   VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Na16DihHHLZiQ9sWIGRyfQ_LdKbproD"
