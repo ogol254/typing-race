@@ -1,4 +1,44 @@
 :root {
+  --font-heading: 'Space Grotesk Variable', 'Space Grotesk', sans-serif;
+  --font-body: 'Geist Variable', Geist, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --text-10: 0.625rem;
+  --text-11: 0.6875rem;
+  --text-12: 0.75rem;
+  --text-13: 0.8125rem;
+  --text-14: 0.875rem;
+  --text-15: 0.9375rem;
+  --text-16: 1rem;
+  --text-17: 1.0625rem;
+  --text-18: 1.125rem;
+  --text-21: 1.3125rem;
+  --text-23: 1.4375rem;
+  --text-25: 1.5625rem;
+  --text-30: 1.875rem;
+  --text-32: 2rem;
+  --text-38: 2.375rem;
+  --text-40: 2.5rem;
+  --text-42: 2.625rem;
+  --text-48: 3rem;
+  --text-52: 3.25rem;
+  --leading-heading: 1.12;
+  --leading-control: 1.4;
+  --leading-body: 1.5;
+  --leading-description: 1.6;
+  --leading-empty-state: 1.7;
+  --leading-passage: 1.8;
+  --size-brand: var(--text-25);
+  --size-page-title: var(--text-48);
+  --size-live-metric: var(--text-40);
+  --size-passage: var(--text-23);
+  --size-description: var(--text-16);
+  --tracking-brand: -0.0625rem;
+  --tracking-page-title: -0.125rem;
+  --tracking-live-metric: -0.125rem;
   color-scheme: light;
   --color-background: #f4f7f5;
   --color-header: #ffffff;
@@ -43,9 +83,37 @@
 :root {
   background: var(--color-background);
   color: var(--color-text);
-  font-family: 'Geist Variable', system-ui, sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: var(--leading-body);
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-16);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  text-wrap: balance;
+}
+
+@media (max-width: 48rem) {
+  :root {
+    --size-brand: var(--text-23);
+    --size-page-title: var(--text-38);
+    --size-live-metric: var(--text-30);
+    --size-passage: var(--text-16);
+    --size-description: var(--text-14);
+    --tracking-page-title: -0.09375rem;
+    --tracking-live-metric: -0.0625rem;
+  }
 }
 
 :focus-visible {
