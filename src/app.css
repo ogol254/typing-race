@@ -193,6 +193,36 @@ h1 {
 
 .test-controls label { display: grid; gap: 0.25rem; color: var(--color-muted); font-size: 0.8125rem; font-weight: 500; }
 .test-controls select { color: var(--color-text); }
+.practice-recommendation {
+  margin-block: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-inline-start: 3px solid var(--color-accent);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+.practice-recommendation strong { color: var(--color-text); text-transform: capitalize; }
+.practice-recommendation p { margin: 0.3rem 0 0; }
+.shared-race { display: grid; gap: 1rem; }
+.shared-race-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.shared-race-heading h2 { margin: 0; font-family: 'Space Grotesk Variable', sans-serif; font-size: clamp(1.5rem, 4vw, 2.25rem); line-height: 1.15; }
+.shared-race-heading p { color: var(--color-muted); }
+.eyebrow { color: var(--color-accent); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.shared-player-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.75rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: 0.75rem; }
+.shared-player-list legend { padding-inline: 0.4rem; font-weight: 600; }
+.shared-player-list label { display: grid; gap: 0.25rem; color: var(--color-muted); font-size: 0.8125rem; }
+.shared-player-list input { color: var(--color-text); }
+.text-button { justify-self: start; color: var(--color-accent); background: transparent; border-color: transparent; }
+.shared-turn { margin: 0; font-size: 1rem; }
+.shared-passage { cursor: text; }
+.shared-handoff { display: grid; justify-items: center; gap: 0.75rem; padding: 2rem 1rem; border: 1px solid var(--color-border); border-radius: 0.75rem; background: var(--color-surface); text-align: center; }
+.shared-handoff h3, .shared-handoff p { margin: 0; }
+.shared-handoff > .app-icon { color: var(--color-accent); }
+.shared-results { padding: 1.25rem; border: 1px solid var(--color-border); border-radius: 0.75rem; background: var(--color-surface); }
+.shared-results ol { display: grid; gap: 0.5rem; padding-inline-start: 1.5rem; }
+.shared-results li { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; padding: 0.75rem; background: var(--color-input); border-radius: 0.5rem; }
+.shared-results li strong { min-inline-size: 8rem; }
+.shared-results > p { color: var(--color-muted); }
 .test-metrics dt { color: var(--color-muted); font-size: 0.75rem; font-weight: 400; }
 .test-result .test-metrics dt { font-size: 0.8125rem; }
 .test-metrics dd {
@@ -332,4 +362,7 @@ h1 {
   .test-controls { gap: 0.75rem; }
   .test-controls label { flex: 1; min-inline-size: min(100%, 7rem); }
   .test-metrics { justify-content: space-between; gap: 0.5rem; }
+  .shared-race-heading { flex-direction: column; }
+  .shared-race-heading .action { align-self: flex-start; }
+  .shared-results li strong { min-inline-size: 0; flex-basis: 100%; }
 }

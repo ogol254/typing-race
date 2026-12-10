@@ -17,7 +17,9 @@ People who want to improve typing speed need a quick practice loop and a credibl
 5. Provide comfortable light and dark appearances across screen sizes.
 
 ## MVP scope and later phase
-MVP includes solo timed tests, difficulty and duration selection, result insights (pacing and missed keys), private saved history, Google-only sign-in through Supabase Auth, and light/dark/system themes. Issue #6 adds an opt-in global leaderboard with Google-authenticated submissions, separate from private history. Multiplayer racing, friends/following, custom passage authoring, lessons, gamification, billing, mobile-native apps, and AI-generated content are later-phase or excluded work.
+The initial MVP includes solo timed tests, difficulty and duration selection, result insights (pacing and missed keys), private saved history, Google-only sign-in through Supabase Auth, and light/dark/system themes. Issue #6 adds an opt-in global leaderboard with Google-authenticated submissions, separate from private history.
+
+The product owner's ROA-4 expansion adds live online races (quick match and room-code entry), shared-device turn-taking, per-user practice recommendations, and privacy-aware race analytics. Live-race progress is not itself a verified ranked score; ranked scores continue through the server-validated leaderboard path. Friends/following, custom passage authoring, lessons, gamification, billing, mobile-native apps, and AI-generated content remain out of scope.
 
 ## Users and primary journey
 A casual learner arrives, chooses a duration, starts typing a displayed passage, finishes or reaches the time limit, reviews the result, then retries or signs in to retain it. A returning signed-in learner opens progress and compares recent sessions.
@@ -43,6 +45,7 @@ A casual learner arrives, chooses a duration, starts typing a displayed passage,
 - A signed-in user's saved results reappear on the progress screen after reload.
 - A user can find the retry action immediately from the result screen.
 - No user can read or write another user's result records.
+- Report race completions, returning players, and unique monthly players. The growth target is 300 distinct players completing at least one race in February 2027 (Africa/Nairobi). Use signed-in account IDs for cross-device deduplication and a random first-party installation ID for guests/shared-device participation; report guest identity as device-level and potentially duplicated across devices.
 
 ## Core use cases
 Detailed actors, flows, alternate paths, and postconditions are specified in [`USE_CASES.md`](USE_CASES.md). MVP supports UC-01 through UC-06.
@@ -56,3 +59,5 @@ The acceptance criteria in `REQUIREMENTS.md` are met; keyboard-only test complet
 - Netlify serves the frontend. Supabase provides Auth and Postgres; only publishable client configuration belongs in browser code.
 - Confirm locale and passage language before adding additional languages; MVP uses English passages.
 - Product owner may later choose whether to expose gross WPM prominently or only net WPM. MVP stores and shows both with net WPM emphasized.
+- For ROA-4 online races, both quick match and room-code entry are required. Google sign-in is the stable cross-device identity; guests retain solo and shared-device practice. Shared-device participants use distinct local player names and results.
+- The December 2026 unique-player baseline is not measured: current code has no product-level race-completion event, and Netlify request data cannot prove distinct completed players.

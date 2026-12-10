@@ -10,6 +10,7 @@ import { formatAccuracy, formatWpm, score } from '../typing/scoring'
 import { clearGuestResult, readGuestResult, storeGuestResult } from '../data/guestResult'
 import { createResultId } from '../data/results'
 import type { Account } from '../data/supabase'
+import type { PracticeRecommendation } from '../data/progress'
 import type { TestResult } from '../typing/engine'
 import { leaderboardAction } from '../data/leaderboard'
 import { maxEvents } from '../typing/telemetry'
@@ -24,9 +25,12 @@ type TestViewProps = {
   onSignIn: () => void
   onProgress?: () => void
   onPhase?: (phase: Run['phase']) => void
+  onSharedDevice?: () => void
+  onOnlineRace?: () => void
+  practiceRecommendation: PracticeRecommendation
 }
 
-export function TestView({ account = null, onSave = () => {}, saveState = null, onSignIn = () => {}, onProgress, onPhase }: Partial<TestViewProps>) {
+export function TestView({ account = null, practiceRecommendation = { difficulty: 'medium', focus: 'balanced', message: 'Complete a few tests to personalize your practice.' }, onSave = () => {}, saveState = null, onSignIn = () => {}, onProgress, onPhase, onSharedDevice, onOnlineRace }: Partial<TestViewProps>) {
   const edits = useRef<Edit[]>([])
   const [ranked, setRanked] = useState<{ token: string; owner: string } | null>(null)
   const [rankBusy, setRankBusy] = useState(false)
@@ -36,7 +40,8 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
   const [run, setRun] = useState<Run>(() => restored ? {
     phase: 'completed', result: restored.result, passage: restored.passage, input: '',
     durationSeconds: restored.result.durationSeconds, elapsedMs: restored.result.elapsedMs,
-  } : createRun(selectPassage('medium'), 30))
+  } : createRun(selectPassage(practiceRecommendation.difficulty), 30))
+  const manualDifficulty = useRef(false)
   const [attempt, setAttempt] = useState<{ id: string; ownerId: string | null } | null>(
     () => restored ? { id: restored.id, ownerId: null } : null,
   )
@@ -55,6 +60,13 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
   const metrics = result ?? score(passage.text, input, elapsedMs)
 
   useLayoutEffect(() => { onPhase?.(phase) }, [onPhase, phase])
+
+  useEffect(() => {
+    if (phase !== 'ready' || manualDifficulty.current || restored) return
+    if (passage.difficulty !== practiceRecommendation.difficulty) {
+      setRun(createRun(selectPassage(practiceRecommendation.difficulty), durationSeconds))
+    }
+  }, [durationSeconds, passage.difficulty, phase, practiceRecommendation.difficulty, restored])
 
   useLayoutEffect(() => {
     if (phase !== 'completed') return
@@ -209,6 +221,7 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
         <label>
           Difficulty
           <select value={passage.difficulty} disabled={phase !== 'ready' || rankBusy} onChange={event => {
+            manualDifficulty.current = true
             resetRanked()
             setRun(createRun(selectPassage(event.target.value as Difficulty), durationSeconds))
           }}>
@@ -227,6 +240,10 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
           </select>
         </label>
       </div>
+      {!result && account && phase === 'ready' && <aside className="practice-recommendation" aria-label="Practice recommendation">
+        <strong>Suggested focus: {practiceRecommendation.focus}</strong>
+        <p>{practiceRecommendation.message}</p>
+      </aside>}
 
       {!result && (
         <dl className="test-metrics">
@@ -254,6 +271,12 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
       </div>
 
       {phase === 'running' && <p className="typing-legend">Correct · <span>Error (backspace to fix)</span> · Not typed</p>}
+      {phase === 'ready' && onSharedDevice && <div className="test-actions">
+        <button type="button" onClick={onSharedDevice}><AppIcon name="users" />Race on this device</button>
+      </div>}
+      {phase === 'ready' && account && onOnlineRace && <div className="test-actions">
+        <button type="button" onClick={onOnlineRace}><AppIcon name="zap" />Race online</button>
+      </div>}
       <label className={result ? 'visually-hidden' : 'typing-label'} htmlFor="typing-input">{result ? 'Completed input' : 'Type the passage'}</label>
       <p id="typing-instructions" className={result ? 'visually-hidden' : undefined}>{result ? 'Your typing is locked for this run.'
         : 'Click the passage or focus the field to type. The timer starts with your first character. Paste and automatic replacements are blocked.'}</p>

@@ -1,4 +1,4 @@
-import { advance, createRun } from './engine.ts'
+import { advance, createRun, createTimedRun } from './engine.ts'
 import type { Duration } from './engine.ts'
 import { acceptsEdit, editSpan } from './input.ts'
 import type { Passage } from './passages.ts'
@@ -16,6 +16,22 @@ export function replay(passage: Passage, duration: Duration, events: unknown, el
         event.ms < run.elapsedMs || event.ms > elapsed || event.ms >= duration * 1000 ||
         (run.phase === 'ready' && event.ms !== 0) || run.phase === 'completed' ||
         typeof event.input !== 'string' || event.input.length > passage.text.length ||
+        !acceptsEdit(run.input, event.input, '')) return null
+    run = advance(run, event.ms, event.input)
+  }
+  run = advance(run, elapsed)
+  return run.phase === 'completed' && run.elapsedMs === elapsed && run.input.length > 0 ? run.result : null
+}
+
+/** Replays a live race from its shared start timestamp, including each player's start delay. */
+export function replayRace(passage: Passage, duration: Duration, events: unknown, elapsed: number) {
+  if (!Number.isFinite(elapsed) || elapsed < 1 || elapsed > duration * 1000 ||
+      !Array.isArray(events) || !events.length || events.length > maxEvents) return null
+  let run = createTimedRun(passage, duration, 0)
+  for (const event of events) {
+    if (!event || typeof event !== 'object' || Object.keys(event).length !== 2 || !Number.isFinite(event.ms) ||
+        event.ms < run.elapsedMs || event.ms > elapsed || event.ms >= duration * 1000 ||
+        run.phase !== 'running' || typeof event.input !== 'string' || event.input.length > passage.text.length ||
         !acceptsEdit(run.input, event.input, '')) return null
     run = advance(run, event.ms, event.input)
   }

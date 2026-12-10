@@ -30,6 +30,7 @@
 - **FR-19:** Require Google sign-in, an opted-in pseudonym, and explicit publication of a ranked run. Keep private results, email, and raw typing out of public reads.
 - **FR-20:** Bind ranked attempts to short-lived, single-use server tokens and recompute scores from bounded telemetry.
 - **FR-21:** Deduplicate reports per reporter and entry. Hide entries temporarily after two distinct reports and require authorized, audited moderation for review.
+- **FR-22:** For signed-in players with saved results, suggest a practice difficulty and coaching focus from the five most recent runs. The player can still choose another difficulty, and the suggestion must not change competitive scoring or ranked eligibility.
 
 ## Scoring definitions (MVP)
 Use `performance.now()` for elapsed duration and clamp elapsed seconds to the selected test duration. Let `N` be the number of committed input characters, `C` correct characters, and `I` incorrect characters. A character is correct only if it matches the passage at that position; corrections update the current counts.
@@ -65,3 +66,4 @@ The scoring utility is the single source of truth for live and final figures. Pr
 10. Given a filtered leaderboard, only matching public rows are shown and page controls reflect the returned data.
 11. Given a signed-in player without opt-in, a ranked token cannot be issued. An opted-in player can publish one score from a valid token; expired or replayed tokens are rejected.
 12. Given a reported score, a duplicate report has no additional effect. A second distinct reporter hides the score. An authorized moderation action changes its state and creates an audit record.
+13. Given a signed-in player with saved runs, practice suggests a difficulty and a focus on accuracy, pace, or passage complexity from recent performance; guests keep the neutral Medium default, and ranked scoring stays fixed.

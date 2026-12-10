@@ -29,6 +29,11 @@ export function createRun(passage: Passage, durationSeconds: Duration): Run {
   return { phase: 'ready', passage, durationSeconds, input: '', elapsedMs: 0 }
 }
 
+/** Start a synchronized race clock before the first character is typed. */
+export function createTimedRun(passage: Passage, durationSeconds: Duration, startedAt: number): Run {
+  return { phase: 'running', passage, durationSeconds, input: '', elapsedMs: 0, startedAt }
+}
+
 // The caller supplies a monotonic timestamp and only passes accepted edits.
 export function advance(run: Run, now: number, edit?: string): Run {
   if (run.phase === 'completed') return run

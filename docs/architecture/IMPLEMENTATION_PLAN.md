@@ -35,6 +35,14 @@
 ## Stage 4 — Issue #6 design and leaderboard
 Refresh both themes against the approved Pen frames. Ship real public read filters and paging, opt-in pseudonyms, server token issuance and score recomputation, deduplicated reports, and audited moderation. Verify the migration and function in an approved environment before rollout. See [Issue #6 leaderboard](LEADERBOARD.md).
 
+## Stage 5 — Multiplayer and adaptive practice (expanded scope)
+- Add live races with both quick match and room-code entry, authenticated room membership, and progress shared across devices.
+- Add shared-device turn-taking with separate player names and distinct local results.
+- Suggest practice difficulty and an accuracy/speed/complexity focus from signed-in players' recent saved results. Keep player choice and competitive scoring unchanged.
+- Measure unique monthly players, race completion, and return play. Define identity deduplication, test/bot exclusion, and retention before enabling production analytics.
+
+**Done when:** cross-device race progress updates for each participant, shared-device rounds retain separate results per player, practice suggestions are deterministic, and analytics can report deduplicated monthly race completers without counting tests or bots.
+
 ## Suggested GitHub issue sequence
 1. Establish app shell and design tokens.
 2. Implement timer, typing input, difficulty, and scoring.

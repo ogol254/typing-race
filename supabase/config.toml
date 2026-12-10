@@ -1,3 +1,7 @@
 [functions.leaderboard]
 # The function verifies the access token with Auth and requires a Google identity.
 verify_jwt = false
+
+[functions.races]
+# The function verifies the access token with Auth and requires a Google identity.
+verify_jwt = false
