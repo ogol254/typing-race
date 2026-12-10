@@ -56,7 +56,7 @@ stateDiagram-v2
 Issue #6 adds a separate opt-in public projection, Google-authenticated Edge Function, and service-only transaction RPCs for publishing, reports, and moderation. See [Issue #6 leaderboard](LEADERBOARD.md) for the authorization model, integrity limits, and rollout checks.
 
 ## Hosting and configuration
-Deploy the frontend to Netlify. Configure the production site URL and deploy-preview URLs in Supabase Auth redirect allowlists and Google OAuth settings. Set the same `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` values in Netlify's build environment for production and development contexts. These values are intended for browser use; never ship a Supabase service-role/secret key to the client.
+Deploy the frontend to Netlify. Configure the production site URL and deploy-preview URLs in each Supabase Auth redirect allowlist and Google OAuth settings. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in every Netlify build context, using the production Supabase project for production and a separate non-production project for development and deploy previews. These values are intended for browser use; never ship a Supabase service-role/secret key to the client.
 
 ## Failure behavior
 - Auth unavailable: guest test remains available; show sign-in feedback.
