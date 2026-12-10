@@ -8,6 +8,9 @@ import type { SavedResult } from './data/results'
 import { ProgressView } from './views/ProgressView'
 import { LeaderboardView } from './views/LeaderboardView'
 import { TestView } from './views/TestView'
+import { recommendPractice } from './data/progress'
+import { SharedRaceView } from './views/SharedRaceView'
+import { OnlineRaceView } from './views/OnlineRaceView'
 
 const headlines = {
   test: ['Find your flow.', 'Practice typing with a timed test.'],
@@ -17,10 +20,14 @@ const headlines = {
 
 export function App() {
   const [view, setView] = useState<View>('test')
+  const [sharedRace, setSharedRace] = useState(false)
+  const [onlineRace, setOnlineRace] = useState(false)
   const [phase, setPhase] = useState<Run['phase']>('ready')
-  const [title, subtitle] = view !== 'test' || phase === 'ready' ? headlines[view]
-    : phase === 'running' ? ['Stay in the rhythm.', 'Follow the passage and use Backspace to correct mistakes.']
-      : ['A good run. Now go one better.', '']
+  const [title, subtitle] = onlineRace ? ['Race people anywhere.', 'Every player gets the same passage, pace, and clock.']
+    : sharedRace ? ['Pass the device. Keep the race fair.', 'A simple way to race together in the same room.']
+    : view !== 'test' || phase === 'ready' ? headlines[view]
+      : phase === 'running' ? ['Stay in the rhythm.', 'Follow the passage and use Backspace to correct mistakes.']
+        : ['A good run. Now go one better.', '']
 
   const [{ account, generation }, setSession] = useState<{ account: Account | null; generation: number }>({
     account: null, generation: 0,
@@ -109,6 +116,8 @@ export function App() {
 
   function navigate(next: View) {
     if (next === view) return
+    setSharedRace(false)
+    setOnlineRace(false)
     focusOnNavigate.current = true
     setPhase('ready')
     setView(next)
@@ -125,15 +134,16 @@ export function App() {
   }
 
   const persist = useCallback(async (result: TestResult, id: string, ownerId: string) => {
-    if (accountId !== ownerId || activeGeneration.current !== generation) return
+    if (accountId !== ownerId || activeGeneration.current !== generation) return false
     setSaveState({ id, message: 'Saving…' })
     const { data, error } = await saveResult(ownerId, result, id)
-    if (activeGeneration.current !== generation) return
+    if (activeGeneration.current !== generation) return false
     if (data) {
       setResults(previous => [data, ...previous.filter(item => item.id !== id)].slice(0, 100))
     }
     const message = data ? 'Saved to your account.' : error ?? 'Could not save this result. You can retry.'
     setSaveState(previous => previous?.id === id ? { id, message } : previous)
+    return Boolean(data)
   }, [accountId, generation])
 
   return (
@@ -147,7 +157,9 @@ export function App() {
           {subtitle && <p>{subtitle}</p>}
         </div>
         {view === 'test'
-          ? <TestView account={account} onSave={persist} saveState={saveState} onSignIn={handleSignIn} onProgress={() => navigate('progress')} onPhase={setPhase} />
+          ? onlineRace && account ? <OnlineRaceView account={account} onSave={persist} onExit={() => setOnlineRace(false)} />
+            : sharedRace ? <SharedRaceView onExit={() => setSharedRace(false)} />
+              : <TestView account={account} practiceRecommendation={recommendPractice(results)} onSave={persist} saveState={saveState} onSignIn={handleSignIn} onProgress={() => navigate('progress')} onPhase={setPhase} onSharedDevice={() => setSharedRace(true)} onOnlineRace={() => setOnlineRace(true)} />
           : view === 'leaderboard' ? <LeaderboardView key={accountId ?? 'guest'} account={account} onSignIn={handleSignIn} />
           : <ProgressView results={results} loading={resultsLoading} error={historyError} onRetry={refreshHistory} onBackToTest={() => navigate('test')} onSignIn={account ? undefined : handleSignIn} />}
       </main>

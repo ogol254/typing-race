@@ -33,7 +33,7 @@ Show total tests, personal best and average net WPM, latest accuracy, a chronolo
 - **Text:** bright neutral primary text, subdued green-gray secondary text, high-contrast timer and score numerals.
 - **Accent:** lime on dark surfaces and forest green on light surfaces for primary actions and metrics, green for correct input, and red with an underline for incorrect input.
 - **Shape:** modest rounded corners and thin low-contrast borders; keep panels visually grouped without heavy shadows.
-- **Type:** clean sans-serif UI labels and a highly legible monospace passage/input face. Use tabular numerals for time and score where supported.
+- **Type:** use Space Grotesk for headings and the brand, Geist for interface text, and Geist Mono for passages and scores in both themes. Desktop reference sizes are 25px for the brand, 48px for the test title, 42px for progress/leaderboard titles, 40px for live metrics, 52px for result scores, and 23px for passages. On narrow screens reduce these to 23px, 38px, 30px, and 16px respectively. Use a 16px body base, 1.5 body line height, 1.12 heading line height, and tabular numerals for time and score where supported. Fonts are bundled locally for reliable offline use.
 - **Density:** compact top controls and stats, generous passage line-height and padding. Do not let analytics crowd the active test.
 - **Motion:** restrained transitions; respect `prefers-reduced-motion`.
 

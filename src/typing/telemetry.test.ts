@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { replay, summarizeEdits } from './telemetry'
+import { replay, replayRace, summarizeEdits } from './telemetry'
 import { selectPassage } from './passages'
 
 const passage = selectPassage('medium')
@@ -31,4 +31,20 @@ it('does not count shifted characters after a selection deletion as missed keys'
 
 it('rejects telemetry events with fields outside the edit schema', () => {
   expect(replay(passage, 15, [{ ms: 0, input: 'A', score: 999 }], 15000)).toBeNull()
+})
+
+it('scores live racers from the shared start, including time spent before their first key', () => {
+  const short = { id: 'short', difficulty: 'easy' as const, text: 'Cat' }
+  expect(replayRace(short, 30, [
+    { ms: 1_000, input: 'C' }, { ms: 2_000, input: 'Ca' }, { ms: 10_000, input: 'Cat' },
+  ], 10_000)).toMatchObject({ elapsedMs: 10_000, correctChars: 3, netWpm: 3.6 })
+})
+
+it('rejects empty, malformed, deadline, incorrect, and oversized live-race telemetry', () => {
+  const short = { id: 'short', difficulty: 'easy' as const, text: 'Cat' }
+  expect(replayRace(short, 15, [], 15_000)).toBeNull()
+  expect(replayRace(short, 15, [{ ms: 0, input: 'C', extra: true }], 1_000)).toBeNull()
+  expect(replayRace(short, 15, [{ ms: 15_000, input: 'C' }], 15_000)).toBeNull()
+  expect(replayRace(short, 15, [{ ms: 0, input: 'X' }], 1_000)).toBeNull()
+  expect(replayRace(short, 15, [{ ms: 0, input: 'C' }], 1_000)).toBeNull()
 })

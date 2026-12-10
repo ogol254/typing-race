@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  ArrowLeft,
   ChartNoAxesCombined,
   Check,
   ChevronDown,
@@ -9,16 +10,19 @@ import {
   LogIn,
   Monitor,
   Moon,
+  Plus,
   RotateCcw,
   Save,
   ScanText,
   Sun,
   Trophy,
+  Users,
   Zap,
 } from 'lucide-react'
 
 const icons = {
   arrowRight: ArrowRight,
+  arrowLeft: ArrowLeft,
   chart: ChartNoAxesCombined,
   check: Check,
   chevronDown: ChevronDown,
@@ -28,11 +32,13 @@ const icons = {
   logIn: LogIn,
   monitor: Monitor,
   moon: Moon,
+  plus: Plus,
   rotateCcw: RotateCcw,
   save: Save,
   scanText: ScanText,
   sun: Sun,
   trophy: Trophy,
+  users: Users,
   zap: Zap,
 }
 

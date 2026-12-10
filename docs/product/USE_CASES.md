@@ -87,3 +87,21 @@
 3. After completion, the player explicitly publishes. The service replays the bound telemetry and consumes the token atomically with score creation.
 4. An authenticated player can report a score. A second distinct report hides it pending authorized, audited review.
 5. A player can opt out to withdraw public entries and revoke unused rank tokens. Personal history remains private.
+
+## UC-07 — Race online
+**Goal:** Race people on separate devices and see all competitors' progress together.
+
+**Preconditions:** User is signed in with Google and the race service is available.
+
+**Main flow:** Player chooses Quick match or creates/joins a room by code. The race fixes one passage, duration, and difficulty for all members. Each client shares bounded progress updates over an authenticated private room channel; the race screen shows every connected competitor. The service records one completion per player and room.
+
+**Alternates and errors:** A disconnected player is marked offline and may rejoin the active room. An invalid or expired code shows a recovery path. Guests can continue solo practice and use shared-device mode. Client progress is display state and cannot publish a ranked leaderboard score.
+
+**Postconditions:** Every finisher sees the race result; saved personal results remain owner-scoped.
+
+## UC-08 — Take turns on one device
+**Goal:** Let several people race the same passage in sequence and compare distinct results.
+
+**Main flow:** A player starts a shared-device session, adds at least two player names, and selects common settings. Each player takes a turn on the same device. The app shows a handoff screen between players and keeps one immutable result per participant. The session summary compares results by name.
+
+**Privacy:** Shared-device names and run results remain local unless a participant explicitly signs in and saves a personal result. The app does not attach multiple people's results to whichever account happens to be signed in.
