@@ -36,7 +36,7 @@
 1. User selects Sign in with Google or Sign in to save from the result view.
 2. Supabase Auth completes Google sign-in and returns an authenticated user UUID.
 3. The app keeps the guest result visible while auth state changes.
-4. The app saves a validated result under `users/{uid}/results/{resultId}`.
+4. The app saves a validated result as a user-owned row in `public.test_results`.
 5. The app confirms saved status only after Supabase confirms the insert.
 
 **Alternates and errors:**
@@ -81,5 +81,9 @@
 
 **Postconditions:** Insights are derived from the completed run and do not require separate user identity data.
 
-## UC-06 — Future: compare on a global leaderboard
-This is intentionally outside MVP. Before implementation, define opt-in display name, privacy controls, ranking validation, rate limits, abuse moderation, and how inaccurate/client-generated scores are handled. A public leaderboard must not expose email, raw input, or private history.
+## UC-06 — Compare on a global leaderboard
+1. A guest or signed-in user opens Leaderboard and can filter and page through live scores.
+2. A player signs in with Google, opts in with a pseudonym, and prepares a ranked run.
+3. After completion, the player explicitly publishes. The service replays the bound telemetry and consumes the token atomically with score creation.
+4. An authenticated player can report a score. A second distinct report hides it pending authorized, audited review.
+5. A player can opt out to withdraw public entries and revoke unused rank tokens. Personal history remains private.

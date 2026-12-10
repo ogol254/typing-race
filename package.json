@@ -15,7 +15,11 @@
     "test:responsive": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/space-grotesk": "5.3.1",
     "@supabase/supabase-js": "2.100.0",
+    "lucide-react": "1.89.0",
     "react": "19.2.1",
     "react-dom": "19.2.1"
   },
@@ -28,6 +32,7 @@
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
     "@vitejs/plugin-react": "5.1.1",
+    "@vitest/coverage-v8": "3.2.6",
     "jsdom": "26.1.0",
     "typescript": "5.9.3",
     "vite": "7.3.6",

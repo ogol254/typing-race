@@ -11,15 +11,27 @@ import { clearGuestResult, readGuestResult, storeGuestResult } from '../data/gue
 import { createResultId } from '../data/results'
 import type { Account } from '../data/supabase'
 import type { TestResult } from '../typing/engine'
+import { leaderboardAction } from '../data/leaderboard'
+import { maxEvents } from '../typing/telemetry'
+import type { Edit } from '../typing/telemetry'
+import { ResultInsights } from './ResultInsights'
+import { AppIcon } from '../components/AppIcon'
 
 type TestViewProps = {
   account: Account | null
   onSave: (result: TestResult, id: string, ownerId: string) => void
   saveState: { id: string; message: string } | null
   onSignIn: () => void
+  onProgress?: () => void
+  onPhase?: (phase: Run['phase']) => void
 }
 
-export function TestView({ account = null, onSave = () => {}, saveState = null, onSignIn = () => {} }: Partial<TestViewProps>) {
+export function TestView({ account = null, onSave = () => {}, saveState = null, onSignIn = () => {}, onProgress, onPhase }: Partial<TestViewProps>) {
+  const edits = useRef<Edit[]>([])
+  const [ranked, setRanked] = useState<{ token: string; owner: string } | null>(null)
+  const [rankBusy, setRankBusy] = useState(false)
+  const [rankMessage, setRankMessage] = useState('')
+  const [published, setPublished] = useState(false)
   const [restored] = useState(readGuestResult)
   const [run, setRun] = useState<Run>(() => restored ? {
     phase: 'completed', result: restored.result, passage: restored.passage, input: '',
@@ -30,6 +42,7 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
   )
   const preparedResult = useRef<TestResult | null>(restored?.result ?? null)
   const accountId = account?.id ?? null
+  const rankedToken = ranked?.owner === accountId ? ranked?.token : undefined
   const ownedByAnotherAccount = Boolean(attempt?.ownerId && attempt.ownerId !== accountId)
   const saveMessage = !ownedByAnotherAccount && saveState?.id === attempt?.id ? saveState?.message : undefined
   const field = useRef<HTMLTextAreaElement>(null)
@@ -40,6 +53,8 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
   const result = phase === 'completed' ? run.result : undefined
   const remaining = Math.ceil((durationSeconds * 1000 - elapsedMs) / 1000)
   const metrics = result ?? score(passage.text, input, elapsedMs)
+
+  useLayoutEffect(() => { onPhase?.(phase) }, [onPhase, phase])
 
   useLayoutEffect(() => {
     if (phase !== 'completed') return
@@ -73,13 +88,17 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
   }, [input.length, passage.id, phase])
 
   function changeInput(event: ChangeEvent<HTMLTextAreaElement>) {
-    if (phase === 'completed') return
+    if (phase === 'completed' || rankBusy) return
     const { value } = event.currentTarget
     const { inputType, data, isComposing } = event.nativeEvent as InputEvent
     if (isComposing || !acceptsEdit(input, value, inputType, data)) return
     if (phase === 'ready' && value) setAttempt({ id: createResultId(), ownerId: accountId })
     const now = performance.now()
-    setRun(current => advance(current, now, value))
+    const next = advance(run, now, value)
+    if (next.input !== input && edits.current.length <= maxEvents) {
+      edits.current.push({ ms: next.elapsedMs, input: next.input })
+    }
+    setRun(next)
   }
 
   useEffect(() => {
@@ -101,8 +120,54 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
     onSave(result, attempt.id, accountId)
   }
 
+  function resetRanked() {
+    setRanked(null)
+    setPublished(false)
+    setRankMessage('')
+  }
+
+  async function prepareRanked() {
+    if (!accountId || phase !== 'ready' || rankBusy) return
+    setRankBusy(true)
+    setRankMessage('')
+    try {
+      const device = window.matchMedia?.('(pointer: coarse)')?.matches ? 'mobile' : 'desktop'
+      const { token } = await leaderboardAction({
+        action: 'issue', difficulty: passage.difficulty, duration: durationSeconds, passage: passage.id, device,
+      })
+      if (!token) throw new Error('Could not prepare a ranked run.')
+      setRanked({ token, owner: accountId })
+      setRankMessage('Ranked run ready. Type the passage to begin.')
+    } catch (error) {
+      setRankMessage(error instanceof Error ? error.message : 'Could not prepare a ranked run.')
+    } finally {
+      setRankBusy(false)
+    }
+  }
+
+  async function publishRanked() {
+    if (!rankedToken || !result || rankBusy || published) return
+    if (edits.current.length > maxEvents) {
+      setRankMessage('This run exceeded the ranked input limit. Your personal result is still available.')
+      return
+    }
+    setRankBusy(true)
+    setRankMessage('')
+    try {
+      await leaderboardAction({ action: 'submit', token: rankedToken, elapsed: result.elapsedMs, events: edits.current })
+      setPublished(true)
+      setRankMessage('Published to the leaderboard.')
+    } catch (error) {
+      setRankMessage(error instanceof Error ? error.message : 'Could not publish this run.')
+    } finally {
+      setRankBusy(false)
+    }
+  }
+
   function retry() {
     clearGuestResult()
+    edits.current = []
+    resetRanked()
     setAttempt(null)
     // Make the field editable before focusing it within the mobile user gesture.
     flushSync(() => setRun(createRun(selectPassage(passage.difficulty, passage.id), durationSeconds)))
@@ -110,11 +175,13 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
   }
 
   return (
-    <section className="view-state typing-test" aria-labelledby="typing-title">
-      <h2 id="typing-title">Typing practice</h2>
+    <section className="view-state typing-test" aria-labelledby="typing-title" data-phase={phase}>
+      <h2 id="typing-title" className="visually-hidden">Typing practice</h2>
+      {!result && <p className="test-state">{phase === 'ready' ? 'Ready when you are' : 'Test in progress'}</p>}
       {result && (
         <section className="test-result" aria-labelledby="result-title">
           <h3 id="result-title" ref={resultHeading} tabIndex={-1}>Test complete</h3>
+          <p>{difficulties[passage.difficulty]} · {durationSeconds}-second test</p>
           <dl className="test-metrics">
             <div className="result-score"><dt>Net WPM</dt><dd>{formatWpm(result.netWpm)}</dd></div>
             <div><dt>Accuracy</dt><dd>{formatAccuracy(result.accuracy)}</dd></div>
@@ -123,23 +190,26 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
             <div><dt>Correct characters</dt><dd>{result.correctChars}</dd></div>
             <div><dt>Incorrect characters</dt><dd>{result.incorrectChars}</dd></div>
           </dl>
-          <button type="button" className="action" onClick={retry}>Try again</button>
+          <button type="button" className="action" disabled={rankBusy} onClick={retry}><AppIcon name="rotateCcw" />Try again</button>
           {!ownedByAnotherAccount && (account
             ? <button type="button" className="action" onClick={saveCurrentResult}
                 disabled={saveMessage === 'Saving…' || saveMessage === 'Saved to your account.'}>
-                {saveMessage === 'Saved to your account.' ? 'Saved' : 'Save result'}
+                <AppIcon name={saveMessage === 'Saved to your account.' ? 'check' : 'save'} />{saveMessage === 'Saved to your account.' ? 'Saved' : 'Save result'}
               </button>
-            : <button type="button" className="action" onClick={onSignIn}>Sign in with Google to save</button>)}
+            : <button type="button" className="action" onClick={onSignIn}><AppIcon name="logIn" />Sign in with Google to save</button>)}
           <p>{saveMessage ?? (ownedByAnotherAccount ? 'This result belongs to a different account.'
             : account ? 'This result is ready to save.'
               : 'This guest result wasn’t saved. Sign-in is required to retain results.')}</p>
-          <p>Pacing and missed-key data aren’t collected in this version.</p>
+          {rankedToken && <button className="action" type="button" disabled={rankBusy || published}
+            onClick={() => void publishRanked()}><AppIcon name="trophy" />Publish ranked score</button>}
         </section>
       )}
-      <div className="test-controls">
+      {result && <ResultInsights passage={passage.text} edits={edits.current} elapsed={result.elapsedMs} />}
+      <div className={result ? "test-controls visually-hidden" : "test-controls"}>
         <label>
           Difficulty
-          <select value={passage.difficulty} disabled={phase !== 'ready'} onChange={event => {
+          <select value={passage.difficulty} disabled={phase !== 'ready' || rankBusy} onChange={event => {
+            resetRanked()
             setRun(createRun(selectPassage(event.target.value as Difficulty), durationSeconds))
           }}>
             {Object.entries(difficulties).map(([value, label]) => (
@@ -149,7 +219,8 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
         </label>
         <label>
           Duration
-          <select value={durationSeconds} disabled={phase !== 'ready'} onChange={event => {
+          <select value={durationSeconds} disabled={phase !== 'ready' || rankBusy} onChange={event => {
+            resetRanked()
             setRun(createRun(passage, Number(event.target.value) as Duration))
           }}>
             {durations.map(seconds => <option key={seconds} value={seconds}>{seconds} seconds</option>)}
@@ -165,7 +236,8 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
         </dl>
       )}
 
-      <div className="test-passage" ref={passagePanel} tabIndex={result ? -1 : undefined}>
+      {!result && <progress className="time-track" aria-label="Time remaining" value={remaining} max={durationSeconds} />}
+      <div className="test-passage" ref={passagePanel} hidden={Boolean(result)} onClick={() => field.current?.focus()}>
         <p id="practice-passage" className="visually-hidden">{passage.text}</p>
         <div aria-hidden="true">
           {Array.from(passage.text, (character, index) => {
@@ -181,16 +253,19 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
         </div>
       </div>
 
-      <label className="typing-label" htmlFor="typing-input">{result ? 'Completed input' : 'Type the passage'}</label>
-      <p id="typing-instructions">{result ? 'Your typing is locked for this run.'
-        : 'The timer starts with your first character. Paste and automatic replacements are blocked.'}</p>
+      {phase === 'running' && <p className="typing-legend">Correct · <span>Error (backspace to fix)</span> · Not typed</p>}
+      <label className={result ? 'visually-hidden' : 'typing-label'} htmlFor="typing-input">{result ? 'Completed input' : 'Type the passage'}</label>
+      <p id="typing-instructions" className={result ? 'visually-hidden' : undefined}>{result ? 'Your typing is locked for this run.'
+        : 'Click the passage or focus the field to type. The timer starts with your first character. Paste and automatic replacements are blocked.'}</p>
       <textarea
         id="typing-input"
         ref={field}
         aria-describedby="typing-instructions practice-passage"
         rows={3}
         value={input}
-        readOnly={Boolean(result)}
+        className={result ? 'visually-hidden' : undefined}
+        placeholder="Start typing to begin your race…"
+        readOnly={Boolean(result) || rankBusy}
         tabIndex={result ? -1 : undefined}
         autoCapitalize="none"
         autoCorrect="off"
@@ -200,10 +275,21 @@ export function TestView({ account = null, onSave = () => {}, saveState = null, 
         onPaste={event => event.preventDefault()}
         onDrop={event => event.preventDefault()}
       />
-      <p role="status">
+      {!result && (phase === 'running' || account) && <div className="test-actions">
+        {phase === 'running' && <button type="button" onClick={retry}><AppIcon name="rotateCcw" />Restart</button>}
+        {phase === 'ready' && account && !rankedToken &&
+          <button type="button" disabled={rankBusy} onClick={() => void prepareRanked()}>Prepare ranked run</button>}
+        {phase === 'ready' && rankedToken && <button type="button" onClick={resetRanked}>Practice instead</button>}
+      </div>}
+      {rankMessage && <p aria-live="polite">{rankMessage}</p>}
+      <p className="visually-hidden" role="status">
         {result ? 'Test complete. Your scores are available.'
           : phase === 'running' && remaining <= 5 ? 'Five seconds or less remaining.' : ''}
       </p>
+      {onProgress && <aside className="practice-footer">
+        <p>{account ? 'Review your saved runs and personal bests.' : 'Sign in to save your results and track your progress.'}</p>
+        <button type="button" onClick={onProgress}>View progress <AppIcon name="arrowRight" /></button>
+      </aside>}
     </section>
   )
 }

@@ -11,7 +11,7 @@
 - **FR-06:** Display gross WPM, net WPM, accuracy, elapsed time, correct characters, and incorrect characters.
 - **FR-07:** Offer retry using a fresh passage and same duration, plus navigation to progress.
 - **FR-08:** Offer Easy, Medium, and Hard passage pools; default to Medium. Difficulty does not change scoring formulas.
-- **FR-09:** Show a pacing chart over the completed test and a most-missed-key summary when there is enough input, with accessible text equivalents. Deferred until the engine collects pacing samples and missed-key counts. The guest result screen explains their current unavailability.
+- **FR-09:** Show a pacing chart over the completed test and a most-missed-key summary when there is enough input, with accessible text equivalents. Insights use current-run edits held in memory. Restored results may have only aggregate scores.
 
 ### Identity and history
 - **FR-10:** Permit test use while signed out.
@@ -24,6 +24,12 @@
 ### Preferences
 - **FR-16:** Support light, dark, and system theme. Default to system and store explicit choice locally.
 - **FR-17:** Preserve the chosen theme through reload and avoid a flash of the wrong theme where practical.
+
+### Global leaderboard
+- **FR-18:** Display real public score rows with difficulty and device filters, pagination, and loading, empty, and retryable error states.
+- **FR-19:** Require Google sign-in, an opted-in pseudonym, and explicit publication of a ranked run. Keep private results, email, and raw typing out of public reads.
+- **FR-20:** Bind ranked attempts to short-lived, single-use server tokens and recompute scores from bounded telemetry.
+- **FR-21:** Deduplicate reports per reporter and entry. Hide entries temporarily after two distinct reports and require authorized, audited moderation for review.
 
 ## Scoring definitions (MVP)
 Use `performance.now()` for elapsed duration and clamp elapsed seconds to the selected test duration. Let `N` be the number of committed input characters, `C` correct characters, and `I` incorrect characters. A character is correct only if it matches the passage at that position; corrections update the current counts.
@@ -56,3 +62,6 @@ The scoring utility is the single source of truth for live and final figures. Pr
 7. Given theme changes, the chosen appearance applies immediately and persists through reload.
 8. Given keyboard-only use, a visitor can choose duration and complete the test. Completion from the typing field focuses the result heading, and the next Tab reaches **Try again**.
 9. Given a completed run, pacing and missed-key insights are understandable without relying on chart colors or the chart alone.
+10. Given a filtered leaderboard, only matching public rows are shown and page controls reflect the returned data.
+11. Given a signed-in player without opt-in, a ranked token cannot be issued. An opted-in player can publish one score from a valid token; expired or replayed tokens are rejected.
+12. Given a reported score, a duplicate report has no additional effect. A second distinct reporter hides the score. An authorized moderation action changes its state and creates an audit record.

@@ -119,7 +119,6 @@ it('renders accessible summary and chronological trend from current-user history
   expect(within(trend).getAllByRole('listitem').map(item => item.textContent)).toEqual([
     expect.stringContaining('25'), expect.stringContaining('35'), expect.stringContaining('45'),
   ])
-  expect(screen.getByText(/Text equivalent:.*25.*35.*45/)).toBeVisible()
   expect(query.eq).toHaveBeenCalledWith('user_id', account.id)
 })
 

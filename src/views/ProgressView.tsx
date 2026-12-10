@@ -1,19 +1,21 @@
 import type { SavedResult } from '../data/results'
 import { selectProgress } from '../data/progress'
 import { formatAccuracy, formatWpm } from '../typing/scoring'
+import { AppIcon } from '../components/AppIcon'
 
-export function ProgressView({ results, loading, error, onRetry, onBackToTest }: {
+export function ProgressView({ results, loading, error, onRetry, onBackToTest, onSignIn }: {
   results: SavedResult[]
   loading: boolean
   error: string | null
   onRetry: () => void
   onBackToTest: () => void
+  onSignIn?: () => void
 }) {
   const summary = selectProgress(results)
 
   return (
     <section className="view-state progress-view" aria-labelledby="history-title" aria-busy={loading}>
-      <h2 id="history-title">Result history</h2>
+      <h2 id="history-title">{!loading && !error && !summary.totalTests ? 'Your best is still ahead.' : 'Result history'}</h2>
       {loading && <p role="status">Loading your saved results…</p>}
       {!loading && error && (
         <div role="alert" className="progress-error">
@@ -22,9 +24,11 @@ export function ProgressView({ results, loading, error, onRetry, onBackToTest }:
         </div>
       )}
       {!loading && !error && summary.totalTests === 0 && (
-        <div>
+        <div className="history-empty">
+          <AppIcon name="trophy" size={28} />
           <p>No saved results are available yet. Sign in and save a completed test to build your history.</p>
           <button type="button" className="action" onClick={onBackToTest}>Back to Test</button>
+          {onSignIn && <button type="button" className="action" onClick={onSignIn}>Sign in with Google to save results</button>}
         </div>
       )}
       {!loading && summary.totalTests > 0 && (
@@ -40,9 +44,10 @@ export function ProgressView({ results, loading, error, onRetry, onBackToTest }:
           </section>
           <section className="progress-trend" aria-labelledby="trend-title">
             <h3 id="trend-title">Net WPM trend</h3>
-            <p>Text equivalent: {summary.chronologicalResults.map(result =>
-              `${new Date(result.createdAt).toLocaleDateString()}: ${formatWpm(result.netWpm)} WPM`,
-            ).join('; ')}.</p>
+            <div className="trend-bars" aria-hidden="true">
+              {summary.chronologicalResults.map(result => <span key={result.id}
+                style={{ height: `${result.netWpm / Math.max(1, summary.bestNetWpm ?? 0) * 100}%` }} />)}
+            </div>
             <ol aria-label="Chronological net WPM trend">
               {summary.chronologicalResults.map(result => (
                 <li key={result.id}><time dateTime={result.createdAt}>{new Date(result.createdAt).toLocaleDateString()}</time>: {formatWpm(result.netWpm)} net WPM</li>

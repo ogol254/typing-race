@@ -11,7 +11,7 @@
 - Add bundled passage pools for Easy, Medium, and Hard and duration selection (15/30/60 seconds).
 - Implement pure scoring and a monotonic-clock test state machine.
 - Issue #4 provides the ready and active views and final aggregate scores. Issue #5 presents those scores, explains the unsaved guest state, and provides keyboard-accessible retry.
-- In a follow-up, capture bounded pace samples and missed-key counts without retaining raw input, then render the insights with accessible text equivalents. Until then, the result screen explains that these data are unavailable.
+- Issue #6 derives pacing intervals and missed keys from bounded in-memory edits and renders accessible text equivalents.
 - Cover timing, corrections, WPM/accuracy formulas, zero-input behavior, and end conditions with focused tests.
 
 **Done when:** a guest can complete and retry a test, inspect scores and insights, and results match the scoring specification.
@@ -32,8 +32,8 @@
 
 **Done when:** MVP acceptance criteria in `docs/product/REQUIREMENTS.md` are satisfied.
 
-## Phase 2 — Leaderboard (deferred)
-Before implementing the public leaderboard shown in the inspiration screenshots, define opt-in display identity, moderation, rate limits, score validation, and privacy boundaries. Client-submitted personal metrics alone are not trustworthy enough for competitive rankings.
+## Stage 4 — Issue #6 design and leaderboard
+Refresh both themes against the approved Pen frames. Ship real public read filters and paging, opt-in pseudonyms, server token issuance and score recomputation, deduplicated reports, and audited moderation. Verify the migration and function in an approved environment before rollout. See [Issue #6 leaderboard](LEADERBOARD.md).
 
 ## Suggested GitHub issue sequence
 1. Establish app shell and design tokens.

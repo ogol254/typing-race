@@ -3,13 +3,25 @@ import { AppHeader } from './components/AppHeader'
 import type { View } from './components/AppHeader'
 import { currentAccount, loadResults, signInWithGoogle, signOut, supabase, saveResult } from './data/supabase'
 import type { Account } from './data/supabase'
-import type { TestResult } from './typing/engine'
+import type { Run, TestResult } from './typing/engine'
 import type { SavedResult } from './data/results'
 import { ProgressView } from './views/ProgressView'
+import { LeaderboardView } from './views/LeaderboardView'
 import { TestView } from './views/TestView'
+
+const headlines = {
+  test: ['Find your flow.', 'Practice typing with a timed test.'],
+  progress: ['Every race is a step forward.', 'Review your speed, accuracy, and personal bests.'],
+  leaderboard: ['A little friendly competition.', 'Global leaderboard'],
+} as const
 
 export function App() {
   const [view, setView] = useState<View>('test')
+  const [phase, setPhase] = useState<Run['phase']>('ready')
+  const [title, subtitle] = view !== 'test' || phase === 'ready' ? headlines[view]
+    : phase === 'running' ? ['Stay in the rhythm.', 'Follow the passage and use Backspace to correct mistakes.']
+      : ['A good run. Now go one better.', '']
+
   const [{ account, generation }, setSession] = useState<{ account: Account | null; generation: number }>({
     account: null, generation: 0,
   })
@@ -98,6 +110,7 @@ export function App() {
   function navigate(next: View) {
     if (next === view) return
     focusOnNavigate.current = true
+    setPhase('ready')
     setView(next)
   }
 
@@ -129,10 +142,14 @@ export function App() {
       <AppHeader view={view} onNavigate={navigate} account={account} onSignIn={handleSignIn} onSignOut={handleSignOut} />
       {accountError && <p role="alert" className="account-error">{accountError}</p>}
       <main id="main-content" tabIndex={-1} aria-labelledby="view-title">
-        <h1 id="view-title" ref={heading} tabIndex={-1}>{view === 'test' ? 'Test' : 'Progress'}</h1>
+        <div className="page-intro">
+          <h1 id="view-title" data-view={view} ref={heading} tabIndex={-1}>{title}</h1>
+          {subtitle && <p>{subtitle}</p>}
+        </div>
         {view === 'test'
-          ? <TestView account={account} onSave={persist} saveState={saveState} onSignIn={handleSignIn} />
-          : <ProgressView results={results} loading={resultsLoading} error={historyError} onRetry={refreshHistory} onBackToTest={() => navigate('test')} />}
+          ? <TestView account={account} onSave={persist} saveState={saveState} onSignIn={handleSignIn} onProgress={() => navigate('progress')} onPhase={setPhase} />
+          : view === 'leaderboard' ? <LeaderboardView key={accountId ?? 'guest'} account={account} onSignIn={handleSignIn} />
+          : <ProgressView results={results} loading={resultsLoading} error={historyError} onRetry={refreshHistory} onBackToTest={() => navigate('test')} onSignIn={account ? undefined : handleSignIn} />}
       </main>
     </>
   )
